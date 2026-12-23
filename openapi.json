@@ -1,0 +1,106 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "WhosInOrbit Open Space API",
+    "version": "1.0.0",
+    "summary": "Unified, consensus-verified space intelligence API (humans, stations, telemetry, GP elements, space weather, asteroids, launches & AI feeds).",
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "servers": [
+    { "url": "http://127.0.0.1:8787", "description": "Local Wrangler Dev Server" }
+  ],
+  "paths": {
+    "/v1/snapshot": {
+      "get": {
+        "summary": "Unified live space snapshot",
+        "description": "Returns consensus humans in space, ISS telemetry, NOAA space weather, JPL close-approach asteroids, upcoming launches, and tracked catalog benchmark in one call.",
+        "responses": { "200": { "description": "Unified JSON snapshot" } }
+      }
+    },
+    "/v1/humans": {
+      "get": {
+        "summary": "Consensus-verified humans currently in space",
+        "description": "Reconciles Corquaid, Launch Library 2, and Open Notify rosters with confidence scoring (0.0–1.0), discrepancy reporting, non-human filtering, Wikipedia bios, and Edge-proxied thumbnails.",
+        "responses": { "200": { "description": "Reconciled crew payload" } }
+      }
+    },
+    "/v1/stations": {
+      "get": {
+        "summary": "Active crewed orbital stations",
+        "responses": { "200": { "description": "Stations with live crew counts" } }
+      }
+    },
+    "/v1/telemetry/{norad}": {
+      "get": {
+        "summary": "Live satellite telemetry",
+        "parameters": [
+          { "name": "norad", "in": "path", "required": true, "schema": { "type": "string", "example": "25544" } }
+        ],
+        "responses": { "200": { "description": "Position, altitude, velocity, footprint & visibility" } }
+      }
+    },
+    "/v1/gp/{norad}": {
+      "get": {
+        "summary": "Live CelesTrak GP orbital elements",
+        "parameters": [
+          { "name": "norad", "in": "path", "required": true, "schema": { "type": "string", "example": "25544" } }
+        ],
+        "responses": { "200": { "description": "Orbital elements JSON" } }
+      }
+    },
+    "/v1/weather": {
+      "get": {
+        "summary": "Live NOAA SWPC space weather",
+        "responses": { "200": { "description": "Kp index, geomagnetic storm status & solar wind speed" } }
+      }
+    },
+    "/v1/neo": {
+      "get": {
+        "summary": "Upcoming Near-Earth Object close approaches",
+        "responses": { "200": { "description": "NASA/JPL CNEOS close approaches" } }
+      }
+    },
+    "/v1/launches": {
+      "get": {
+        "summary": "Upcoming global rocket launches",
+        "responses": { "200": { "description": "Launch schedule from Launch Library 2" } }
+      }
+    },
+    "/v1/spaceports": {
+      "get": {
+        "summary": "14 curated global orbital spaceports",
+        "responses": { "200": { "description": "Spaceport coordinates, rockets & operators" } }
+      }
+    },
+    "/v1/machines": {
+      "get": {
+        "summary": "Flagship active machines & catalog benchmark",
+        "responses": { "200": { "description": "Flagship stations, telescopes, constellations, probes" } }
+      }
+    },
+    "/v1/photo": {
+      "get": {
+        "summary": "Allowlisted Edge-cached astronaut portrait proxy",
+        "parameters": [
+          { "name": "u", "in": "query", "required": true, "schema": { "type": "string", "format": "uri" } }
+        ],
+        "responses": { "200": { "description": "Cached image bytes" } }
+      }
+    },
+    "/v1/badge.svg": {
+      "get": {
+        "summary": "Embeddable live SVG status badge",
+        "responses": { "200": { "description": "image/svg+xml badge" } }
+      }
+    },
+    "/v1/llms.txt": {
+      "get": {
+        "summary": "AI-agent ready Markdown snapshot",
+        "responses": { "200": { "description": "text/plain Markdown context" } }
+      }
+    }
+  }
+}

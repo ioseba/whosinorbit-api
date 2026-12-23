@@ -1,0 +1,26 @@
+{
+  "name": "whosinorbit-api",
+  "version": "1.0.0",
+  "description": "Open, unified, consensus-verified space intelligence API (humans in space, stations, telemetry, space weather, asteroids, launches, and AI-ready feeds) built for Cloudflare Workers.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node tests/consensus.test.mjs",
+    "check": "node --check src/index.js && node --check src/consensus.js && node --check src/providers.js && node --check src/catalog.js && node --check src/docs.js",
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy"
+  },
+  "keywords": [
+    "space",
+    "api",
+    "astronauts",
+    "iss",
+    "tiangong",
+    "satellites",
+    "tle",
+    "space-weather",
+    "cloudflare-workers",
+    "openapi",
+    "llms-txt"
+  ]
+}
