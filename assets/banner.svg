@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="WhosInOrbit Open Space API banner">
+  <defs>
+    <radialGradient id="earthGlow" cx="68%" cy="118%" r="72%">
+      <stop offset="0%" stop-color="#1e497a" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#102542" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#080c12" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="orbitLime" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d4ff47" stop-opacity="0"/>
+      <stop offset="40%" stop-color="#d4ff47" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#d4ff47" stop-opacity="0.15"/>
+    </linearGradient>
+    <linearGradient id="orbitIce" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8ab4f8" stop-opacity="0.1"/>
+      <stop offset="55%" stop-color="#8ab4f8" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#8ab4f8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5d96e8" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#8ab4f8" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#5d96e8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="420" fill="#080c12"/>
+  <rect width="1280" height="420" fill="url(#earthGlow)"/>
+
+  <!-- Subtle technical grid -->
+  <g stroke="#1b2738" stroke-width="1" opacity="0.55">
+    <line x1="0" y1="84" x2="1280" y2="84"/>
+    <line x1="0" y1="168" x2="1280" y2="168"/>
+    <line x1="0" y1="252" x2="1280" y2="252"/>
+    <line x1="0" y1="336" x2="1280" y2="336"/>
+    <line x1="256" y1="0" x2="256" y2="420"/>
+    <line x1="512" y1="0" x2="512" y2="420"/>
+    <line x1="768" y1="0" x2="768" y2="420"/>
+    <line x1="1024" y1="0" x2="1024" y2="420"/>
+  </g>
+
+  <!-- Corner registration ticks -->
+  <g stroke="#2f435e" stroke-width="1.5" fill="none">
+    <path d="M24 44 V24 H44"/>
+    <path d="M1236 24 H1256 V44"/>
+    <path d="M24 376 V396 H44"/>
+    <path d="M1236 396 H1256 V376"/>
+  </g>
+
+  <!-- Stars -->
+  <g fill="#dbe8f8">
+    <circle cx="980" cy="54" r="1.4" opacity="0.8"/>
+    <circle cx="1095" cy="92" r="1.1" opacity="0.6"/>
+    <circle cx="842" cy="70" r="1.2" opacity="0.7"/>
+    <circle cx="1174" cy="148" r="1.6" opacity="0.85"/>
+    <circle cx="916" cy="138" r="1" opacity="0.5"/>
+    <circle cx="710" cy="48" r="1.2" opacity="0.6"/>
+    <circle cx="1210" cy="64" r="1.1" opacity="0.5"/>
+    <circle cx="1032" cy="166" r="1" opacity="0.55"/>
+    <circle cx="630" cy="98" r="1" opacity="0.45"/>
+    <circle cx="1142" cy="222" r="1.2" opacity="0.55"/>
+  </g>
+
+  <!-- Stylized Earth limb + orbital ellipses on right -->
+  <g transform="translate(970 300)">
+    <circle cx="0" cy="0" r="185" fill="#0d1a2c" stroke="url(#rimGrad)" stroke-width="2"/>
+    <circle cx="0" cy="0" r="158" fill="none" stroke="#1d3554" stroke-width="1" stroke-dasharray="4 6"/>
+    <ellipse cx="0" cy="-42" rx="255" ry="68" transform="rotate(-18)" fill="none" stroke="url(#orbitIce)" stroke-width="1.6"/>
+    <ellipse cx="0" cy="-42" rx="275" ry="82" transform="rotate(-24)" fill="none" stroke="url(#orbitLime)" stroke-width="2.2"/>
+    <!-- Spacecraft beacons -->
+    <g transform="rotate(-24)">
+      <circle cx="168" cy="-102" r="12" fill="#d4ff47" opacity="0.16"/>
+      <circle cx="168" cy="-102" r="5" fill="#d4ff47"/>
+      <rect x="178" y="-114" width="84" height="22" rx="3" fill="#080c12" stroke="#d4ff47" stroke-width="1"/>
+      <text x="186" y="-99" fill="#d4ff47" font-family="ui-monospace,monospace" font-size="11">ISS · 420 km</text>
+    </g>
+    <g transform="rotate(-18)">
+      <circle cx="-132" cy="-98" r="4" fill="#8ab4f8"/>
+      <rect x="-232" y="-128" width="94" height="20" rx="3" fill="#080c12" stroke="#365175" stroke-width="1"/>
+      <text x="-224" y="-114" fill="#c0cee0" font-family="ui-monospace,monospace" font-size="10">Tiangong · 390</text>
+    </g>
+    <!-- Surface dots -->
+    <g fill="#6ea8e6" opacity="0.5">
+      <circle cx="-70" cy="-110" r="2"/><circle cx="-42" cy="-120" r="1.8"/><circle cx="-18" cy="-98" r="2.2"/>
+      <circle cx="15" cy="-115" r="1.8"/><circle cx="46" cy="-105" r="2"/><circle cx="72" cy="-84" r="1.7"/>
+      <circle cx="-94" cy="-64" r="1.6"/><circle cx="-54" cy="-76" r="1.9"/><circle cx="-6" cy="-68" r="1.7"/>
+      <circle cx="38" cy="-58" r="2"/><circle cx="84" cy="-48" r="1.6"/><circle cx="110" cy="-22" r="1.8"/>
+      <circle cx="-112" cy="-18" r="1.8"/><circle cx="-68" cy="-24" r="1.7"/><circle cx="-16" cy="-12" r="2"/>
+    </g>
+  </g>
+
+  <!-- Left Typography & Brand Mark -->
+  <g transform="translate(72 78)">
+    <!-- Logo icon -->
+    <rect x="0" y="0" width="44" height="44" rx="10" fill="#0d1624" stroke="#2c3f5a" stroke-width="1.5"/>
+    <g transform="translate(6 6) rotate(-24 16 16)">
+      <ellipse cx="16" cy="16" rx="11.5" ry="4.5" fill="none" stroke="#8ab4f8" stroke-width="1.6"/>
+    </g>
+    <circle cx="22" cy="22" r="6" fill="#172436" stroke="#c8d4e3" stroke-width="1.4"/>
+    <g transform="translate(6 6) rotate(-24 16 16)">
+      <circle cx="26.5" cy="15.2" r="2.5" fill="#d4ff47"/>
+    </g>
+
+    <!-- Live pill -->
+    <rect x="58" y="8" width="212" height="28" rx="14" fill="#101b29" stroke="#2c435f" stroke-width="1"/>
+    <circle cx="76" cy="22" r="4" fill="#d4ff47"/>
+    <text x="88" y="26" fill="#d4ff47" font-family="ui-monospace,monospace" font-size="12" font-weight="600">OPEN API · v1.0.0 · MIT</text>
+
+    <!-- Main title -->
+    <text x="0" y="118" fill="#f0f5fa" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="60" font-weight="600" letter-spacing="-1.6">WhosInOrbit</text>
+    <text x="0" y="168" fill="#8ab4f8" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="40" font-weight="300" letter-spacing="-0.8">Open Space API</text>
+
+    <!-- Subtitle -->
+    <text x="0" y="218" fill="#c0cee0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="19" font-weight="400">Consensus-verified humans in space, orbital telemetry, GP elements,</text>
+    <text x="0" y="244" fill="#c0cee0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="19" font-weight="400">NOAA space weather, JPL asteroids, launches &amp; AI-ready feeds.</text>
+
+    <!-- Feature chips -->
+    <g transform="translate(0 272)" font-family="ui-monospace,monospace" font-size="12" fill="#dbe8f8">
+      <rect x="0" y="0" width="132" height="28" rx="4" fill="#101926" stroke="#25364d"/>
+      <text x="66" y="18" text-anchor="middle">ZERO API KEYS</text>
+      <rect x="144" y="0" width="132" height="28" rx="4" fill="#101926" stroke="#25364d"/>
+      <text x="210" y="18" text-anchor="middle">OPENAPI 3.1.0</text>
+      <rect x="288" y="0" width="118" height="28" rx="4" fill="#101926" stroke="#25364d"/>
+      <text x="347" y="18" text-anchor="middle">LLMS.TXT AI</text>
+      <rect x="418" y="0" width="164" height="28" rx="4" fill="#101926" stroke="#d4ff47" stroke-opacity="0.65"/>
+      <text x="500" y="18" text-anchor="middle" fill="#d4ff47">CLOUDFLARE EDGE</text>
+    </g>
+  </g>
+</svg>

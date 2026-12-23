@@ -10,6 +10,7 @@
     }
   },
   "servers": [
+    { "url": "https://api.whosinorbit.com", "description": "Production Edge API (Cloudflare Workers)" },
     { "url": "http://127.0.0.1:8787", "description": "Local Wrangler Dev Server" }
   ],
   "paths": {
