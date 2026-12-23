@@ -132,11 +132,13 @@ export async function fetchCelesTrakGp(noradId = "25544") {
     noradId: String(gp.NORAD_CAT_ID || safeId),
     objectName: gp.OBJECT_NAME,
     epochUtc: gp.EPOCH,
-    inclinationDeg: gp.INCLINATION,
-    eccentricity: gp.ECCENTRICITY,
-    meanMotionRevPerDay: gp.MEAN_MOTION,
-    raOfAscNode: gp.RA_OF_ASC_NODE,
-    argOfPericenter: gp.ARG_OF_PERICENTER,
+    inclinationDeg: Number(gp.INCLINATION),
+    eccentricity: Number(gp.ECCENTRICITY),
+    meanMotionRevPerDay: Number(gp.MEAN_MOTION),
+    raOfAscNode: Number(gp.RA_OF_ASC_NODE),
+    argOfPericenter: Number(gp.ARG_OF_PERICENTER),
+    meanAnomalyDeg: Number(gp.MEAN_ANOMALY),
+    bstar: Number(gp.BSTAR || 0),
     source: "celestrak.org"
   };
 }
