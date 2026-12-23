@@ -145,11 +145,19 @@ export async function fetchNoaaSpaceWeather() {
   ]);
   let latestKp = null;
   let kpTimeUtc = null;
-  if (Array.isArray(kpRes) && kpRes.length > 1) {
+  if (Array.isArray(kpRes) && kpRes.length > 0) {
     const last = kpRes[kpRes.length - 1];
-    kpTimeUtc = last[0];
-    latestKp = Number(last[1]);
+    if (Array.isArray(last)) {
+      kpTimeUtc = last[0];
+      latestKp = Number(last[1]);
+    } else if (last && typeof last === "object") {
+      kpTimeUtc = last.time_tag || null;
+      latestKp = Number(last.Kp ?? last.kp);
+    }
+    if (!Number.isFinite(latestKp)) latestKp = null;
   }
+  const windRow = Array.isArray(windRes) ? windRes[windRes.length - 1] : windRes;
+  const windSpeed = Number(windRow?.proton_speed ?? windRow?.WindSpeed);
   const stormLevel = latestKp === null ? "Unknown"
     : latestKp >= 8 ? "G4–G5 Severe"
     : latestKp >= 7 ? "G3 Strong"
@@ -160,8 +168,8 @@ export async function fetchNoaaSpaceWeather() {
     kpIndex: latestKp,
     kpObservedUtc: kpTimeUtc,
     geomagneticStatus: stormLevel,
-    solarWindSpeedKms: windRes?.WindSpeed ? Number(windRes.WindSpeed) : null,
-    solarWindTimeUtc: windRes?.TimeStamp || null,
+    solarWindSpeedKms: Number.isFinite(windSpeed) ? windSpeed : null,
+    solarWindTimeUtc: windRow?.time_tag || windRow?.TimeStamp || null,
     source: "services.swpc.noaa.gov"
   };
 }
