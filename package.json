@@ -1,7 +1,7 @@
 {
   "name": "whosinorbit-api",
-  "version": "2.0.0",
-  "description": "Global Space Compendium & Remote MCP Server: consensus-verified humans in space, look angles, CelesTrak satellite groups (weather/military/GNSS), NOAA solar weather & alerts, NASA/JPL asteroids & meteor fireballs, 41 agencies, 18 weather fleets, 40 aerospace companies, and deep-space missions.",
+  "version": "2.1.0",
+  "description": "Global Space Compendium & Remote MCP Server: consensus-verified humans in space, look angles, live NASA DSN dishes, JPL Horizons ephemeris for 8 planets & 16 probes, J2000 star map, CelesTrak satellite groups, NOAA solar weather & alerts, asteroids & fireballs.",
   "type": "module",
   "license": "MIT",
   "bin": {
@@ -10,7 +10,7 @@
   "scripts": {
     "test": "node tests/consensus.test.mjs",
     "mcp": "node mcp/server.mjs",
-    "check": "node --check src/index.js && node --check src/consensus.js && node --check src/astronomy.js && node --check src/providers.js && node --check src/catalog.js && node --check src/compendium.js && node --check src/mcp.js && node --check src/docs.js && node --check mcp/server.mjs"
+    "check": "node --check src/index.js && node --check src/consensus.js && node --check src/astronomy.js && node --check src/providers.js && node --check src/catalog.js && node --check src/compendium.js && node --check src/deep-space.js && node --check src/stars.js && node --check src/mcp.js && node --check src/docs.js && node --check mcp/server.mjs"
   },
   "keywords": [
     "space",

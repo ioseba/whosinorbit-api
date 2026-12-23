@@ -3,7 +3,7 @@
 
 export const MCP_SERVER_INFO = {
   name: "whosinorbit-space-compendium",
-  version: "2.0.0"
+  version: "2.1.0"
 };
 
 export const MCP_TOOLS = [
@@ -90,6 +90,16 @@ export const MCP_TOOLS = [
         target: { type: "string", description: "Optional target substring (e.g. Mars, Jupiter, L2, Sun)" }
       }
     }
+  },
+  {
+    name: "get_dsn_live_telemetry",
+    description: "Get real-time NASA Deep Space Network dish status (Goldstone, Madrid, Canberra) showing which spacecraft are transmitting right now, band (S/X/Ka), data rate (bps), power (dBm), azimuth & elevation.",
+    inputSchema: { type: "object", properties: {} }
+  },
+  {
+    name: "get_solar_system_ephemeris",
+    description: "Get live heliocentric 3D J2000 positions (AU & km), Earth distance, one-way light time, and speed from NASA/JPL Horizons for all 8 planets and 16 active/interstellar probes (Voyager 1/2, New Horizons, Juno, Europa Clipper, JWST, etc.).",
+    inputSchema: { type: "object", properties: {} }
   }
 ];
 

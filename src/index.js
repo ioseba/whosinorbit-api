@@ -4,6 +4,8 @@
 import { reconcileCrew } from "./consensus.js";
 import { computeLookAngles, computeSolarSystemState } from "./astronomy.js";
 import { handleMcpRequest, MCP_SERVER_INFO, MCP_TOOLS } from "./mcp.js";
+import { fetchDeepSpaceNetwork, fetchSolarSystemEphemeris } from "./deep-space.js";
+import { getStarCatalog } from "./stars.js";
 import {
   fetchCelesTrakGp,
   fetchCelesTrakGroup,
@@ -37,7 +39,7 @@ import {
 import { renderBadgeSvg, renderDocsHtml, renderLlmsTxt } from "./docs.js";
 import openapiSpec from "../openapi.json" with { type: "json" };
 
-const API_VERSION = "2.0.0";
+const API_VERSION = "2.1.0";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -332,7 +334,9 @@ export default {
             return {
               missions: DEEP_SPACE_MISSIONS.filter((m) => (!st || m.status === st) && (!tg || m.target.toLowerCase().includes(tg)))
             };
-          }
+          },
+          get_dsn_live_telemetry: async () => cachedJson(request, ctx, "/__cache/v1/dsn", 30, fetchDeepSpaceNetwork).then((r) => r.json()),
+          get_solar_system_ephemeris: async () => cachedJson(request, ctx, "/__cache/v1/ephemeris", 21600, fetchSolarSystemEphemeris).then((r) => r.json())
         });
         return jsonResponse(reply, 200, 0, "BYPASS");
       }
@@ -467,6 +471,9 @@ export default {
         const norad = path.split("/").pop();
         return cachedJson(request, ctx, `/__cache/v1/gp/${norad}`, 3600, () => fetchCelesTrakGp(norad));
       }
+      if (path === "/v1/dsn") return cachedJson(request, ctx, "/__cache/v1/dsn", 30, fetchDeepSpaceNetwork);
+      if (path === "/v1/ephemeris") return cachedJson(request, ctx, "/__cache/v1/ephemeris", 21600, fetchSolarSystemEphemeris);
+      if (path === "/v1/stars") return jsonResponse(getStarCatalog(), 200, 86400, "STATIC");
       if (path === "/v1/weather") return cachedJson(request, ctx, "/__cache/v2/weather", wxTtl, fetchNoaaSpaceWeather);
       if (path === "/v1/alerts") {
         const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || 12, 1), 30);
