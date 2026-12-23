@@ -63,30 +63,33 @@ export async function fetchRosterOpenNotify() {
 }
 
 export async function fetchRosterLl2() {
-  const data = await fetchJsonSafe("https://ll.thespacedevs.com/2.3.0/spacestations/?status=1&mode=detailed&limit=5", 6500);
-  const stations = Array.isArray(data?.results) ? data.results : [];
-  const members = [];
-  for (const st of stations) {
-    for (const exp of st.active_expeditions || []) {
-      for (const item of exp.crew || []) {
-        const a = item?.astronaut;
-        if (!a?.name) continue;
-        members.push({
+  const urls = [
+    "https://ll.thespacedevs.com/2.3.0/astronauts/?in_space=true&limit=25",
+    "https://lldev.thespacedevs.com/2.3.0/astronauts/?in_space=true&limit=25"
+  ];
+  for (const url of urls) {
+    try {
+      const data = await fetchJsonSafe(url, 6500);
+      const list = Array.isArray(data?.results) ? data.results : [];
+      if (!list.length) continue;
+      return {
+        source: "launch-library-2",
+        members: list.map((a) => ({
           name: a.name,
           country: a?.nationality?.[0]?.name || "",
           countryCode: (a?.nationality?.[0]?.alpha_2_code || "INT").toUpperCase(),
           agency: a?.agency?.abbrev || a?.agency?.name || "",
-          role: item?.role?.role || "Crew Member",
-          station: st.name || "",
-          spacecraft: exp.name || st.name || "",
-          launchedUtc: exp.start || null,
-          wikiUrl: a.wiki || "",
+          role: a?.type?.name || "Astronaut",
+          station: "",
+          spacecraft: "",
+          launchedUtc: a?.last_flight || null,
+          wikiUrl: a?.wiki || "",
           imageUrl: a?.image?.thumbnail_url || a?.image?.image_url || ""
-        });
-      }
-    }
+        }))
+      };
+    } catch {}
   }
-  return { source: "launch-library-2", members };
+  return { source: "launch-library-2", members: [] };
 }
 
 export async function fetchWikipediaSummary(wikiUrl) {
