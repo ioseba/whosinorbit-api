@@ -75,8 +75,17 @@ function mergeMember(existing, incoming, sourceName) {
  */
 export function reconcileCrew(providerResults, nowUtc = new Date().toISOString()) {
   const activeProviders = (providerResults || []).filter((p) => p && Array.isArray(p.members) && p.members.length > 0);
+  const authoritative = activeProviders.filter((p) => p.source !== "open-notify");
+  const countBasis = authoritative.length > 0 ? authoritative : activeProviders;
+  const authoritativeKeys = new Set();
+  for (const p of countBasis) {
+    for (const raw of p.members) {
+      if (raw?.name && !isNonHumanEntry(raw)) authoritativeKeys.add(normalizePersonKey(raw.name));
+    }
+  }
   const byKey = new Map();
   const excludedNonHumans = [];
+  const staleProviderEntries = [];
   const sourceCounts = {};
 
   for (const provider of activeProviders) {
@@ -89,6 +98,11 @@ export function reconcileCrew(providerResults, nowUtc = new Date().toISOString()
       }
       validInProvider++;
       const key = normalizePersonKey(raw.name);
+      // Ignore stale backup-only entries when authoritative live feeds responded
+      if (authoritative.length > 0 && provider.source === "open-notify" && !authoritativeKeys.has(key)) {
+        staleProviderEntries.push({ name: raw.name.trim(), source: provider.source, note: "Not present in authoritative live rosters (likely landed/stale)." });
+        continue;
+      }
       const stationCode = normalizeStationCode(raw.station || raw.spacecraft, raw.isIss);
       const normalized = {
         id: key,
@@ -120,26 +134,29 @@ export function reconcileCrew(providerResults, nowUtc = new Date().toISOString()
 
   const crew = [...byKey.values()]
     .map((m) => {
-      const agreed = m.sources.length;
-      const denom = Math.max(1, activeProviders.length);
+      const authAgreed = m.sources.filter((s) => s !== "open-notify").length;
+      const denom = Math.max(1, countBasis.length);
       return {
         ...m,
-        confidence: Number(Math.min(1, agreed / denom).toFixed(2))
+        confidence: Number(Math.min(1, authAgreed / denom).toFixed(2))
       };
     })
     .sort((a, b) => a.station.localeCompare(b.station) || a.name.localeCompare(b.name));
 
-  // Identify discrepancies (members seen by only one provider when multiple responded)
-  const discrepancies = activeProviders.length > 1
-    ? crew
-        .filter((m) => m.sources.length < activeProviders.length)
-        .map((m) => ({
-          id: m.id,
-          name: m.name,
-          presentIn: m.sources,
-          note: "Reported by a subset of active providers."
-        }))
-    : [];
+  // Identify discrepancies (members seen by only a subset of providers or stale backup entries)
+  const discrepancies = [
+    ...(countBasis.length > 1
+      ? crew
+          .filter((m) => m.sources.filter((s) => s !== "open-notify").length < countBasis.length)
+          .map((m) => ({
+            id: m.id,
+            name: m.name,
+            presentIn: m.sources,
+            note: "Reported by a subset of authoritative providers."
+          }))
+      : []),
+    ...staleProviderEntries
+  ];
 
   // Aggregate counts by station, country, and agency
   const stationMap = new Map();

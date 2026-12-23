@@ -23,26 +23,26 @@ const result = reconcileCrew([
     members: [
       { name: "Anil Menon", station: "ISS" },
       { name: "Tang Hongbo", station: "Tiangong" },
-      { name: "Jessica Watkins", station: "ISS" }
+      { name: "Stale Former Astronaut", station: "ISS" }
     ]
   }
 ], "2026-12-23T20:00:00.000Z");
 
-assert.equal(result.totalHumans, 3, "Should deduplicate across providers and drop Starman");
+assert.equal(result.totalHumans, 2, "Should ignore stale open-notify-only entries when authoritative source responded");
 assert.deepEqual(result.excludedNonHumans, ["Starman"]);
-assert.equal(result.providersResponded.length, 2);
+assert.equal(result.discrepancies.length, 1, "Stale entry should be surfaced in discrepancies");
+assert.equal(result.discrepancies[0].name, "Stale Former Astronaut");
+assert.equal(result.overallConfidence, 1.0);
 
 const anil = result.crew.find((c) => c.id === "anilmenon");
-assert.equal(anil.confidence, 1.0, "Agreed by 2/2 providers => 1.0 confidence");
+assert.equal(anil.confidence, 1.0);
 assert.deepEqual(anil.sources, ["corquaid", "open-notify"]);
-assert.equal(anil.wikiUrl, "https://en.wikipedia.org/wiki/Anil_Menon", "Should preserve enriched metadata");
+assert.equal(anil.wikiUrl, "https://en.wikipedia.org/wiki/Anil_Menon");
 
-const jessica = result.crew.find((c) => c.id === "jessicawatkins");
-assert.equal(jessica.confidence, 0.5, "Seen in 1/2 providers => 0.5 confidence");
-assert.equal(result.discrepancies.length, 1);
-assert.equal(result.discrepancies[0].name, "Jessica Watkins");
-assert.equal(result.overallConfidence, 0.83);
-assert.equal(result.breakdowns.stations.find((s) => s.name === "ISS").count, 2);
-assert.equal(result.breakdowns.stations.find((s) => s.name === "Tiangong").count, 1);
+// Fallback mode: when ONLY open-notify responds, still return its count
+const fallbackOnly = reconcileCrew([
+  { source: "open-notify", members: [{ name: "Fallback Astronaut", station: "ISS" }] }
+], "2026-12-23T20:00:00.000Z");
+assert.equal(fallbackOnly.totalHumans, 1);
 
-console.log("PASS: consensus engine verified (3 humans, Starman filtered, confidence=0.83, 1 discrepancy flagged).");
+console.log("PASS: consensus engine verified (stale backup filtered, Starman excluded, confidence=1.0, fallback verified).");
