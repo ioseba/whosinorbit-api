@@ -1,107 +1,155 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "WhosInOrbit Open Space API",
-    "version": "1.0.0",
-    "summary": "Unified, consensus-verified space intelligence API (humans, stations, telemetry, GP elements, space weather, asteroids, launches & AI feeds).",
-    "license": {
-      "name": "MIT",
-      "url": "https://opensource.org/licenses/MIT"
-    }
+    "title": "WhosInOrbit Global Space Compendium API",
+    "version": "2.0.0",
+    "description": "Open-source, zero-key global space intelligence API and remote MCP server. Unifies multi-source consensus crew tracking, observer look angles, solar system state, CelesTrak orbital groups (weather, military, stations, GNSS, recent launches), NOAA SWPC space weather/scales/alerts/flares, NASA/JPL NEOs & meteor fireballs, 41 global agencies, 18 meteorological/EO fleets, public SSA & planetary defense networks, 40 aerospace companies, deep-space missions, and AI-ready Markdown feeds.",
+    "license": { "name": "MIT", "url": "https://opensource.org/licenses/MIT" }
   },
-  "servers": [
-    { "url": "https://api.whosinorbit.com", "description": "Production Edge API (Cloudflare Workers)" },
-    { "url": "http://127.0.0.1:8787", "description": "Local Wrangler Dev Server" }
-  ],
+  "servers": [{ "url": "https://api.whosinorbit.com", "description": "Public Global Edge API" }],
   "paths": {
-    "/v1/snapshot": {
-      "get": {
-        "summary": "Unified live space snapshot",
-        "description": "Returns consensus humans in space, ISS telemetry, NOAA space weather, JPL close-approach asteroids, upcoming launches, and tracked catalog benchmark in one call.",
-        "responses": { "200": { "description": "Unified JSON snapshot" } }
-      }
-    },
+    "/v1/compendium": { "get": { "summary": "Meta index of every live feed, curated dataset, counts & MCP server", "responses": { "200": { "description": "Compendium manifest" } } } },
+    "/v1/snapshot": { "get": { "summary": "One-call unified live snapshot (crew, ISS, solar system, weather, NEOs, fireballs, launches)", "responses": { "200": { "description": "Unified snapshot" } } } },
     "/v1/humans": {
       "get": {
-        "summary": "Consensus-verified humans currently in space",
-        "description": "Reconciles Corquaid, Launch Library 2, and Open Notify rosters with confidence scoring (0.0–1.0), discrepancy reporting, non-human filtering, Wikipedia bios, and Edge-proxied thumbnails.",
-        "responses": { "200": { "description": "Reconciled crew payload" } }
+        "summary": "Consensus-reconciled humans currently in space",
+        "parameters": [
+          { "name": "station", "in": "query", "schema": { "type": "string" } },
+          { "name": "country", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Verified crew roster" } }
       }
     },
-    "/v1/stations": {
+    "/v1/diff": { "get": { "summary": "Consensus audit and stale-source discrepancy feed", "responses": { "200": { "description": "Discrepancy report" } } } },
+    "/v1/stations": { "get": { "summary": "Active crewed stations enriched with live crew counts", "responses": { "200": { "description": "Station list" } } } },
+    "/v1/look-angles": {
       "get": {
-        "summary": "Active crewed orbital stations",
-        "responses": { "200": { "description": "Stations with live crew counts" } }
+        "summary": "Live observer azimuth, elevation, compass & slant range to a spacecraft",
+        "parameters": [
+          { "name": "lat", "in": "query", "required": true, "schema": { "type": "number" } },
+          { "name": "lon", "in": "query", "required": true, "schema": { "type": "number" } },
+          { "name": "norad", "in": "query", "schema": { "type": "string", "default": "25544" } }
+        ],
+        "responses": { "200": { "description": "Look angles payload" } }
       }
     },
+    "/v1/solar-system": { "get": { "summary": "Live subsolar point, Moon phase/illumination & humanity spaceflight streak", "responses": { "200": { "description": "Celestial state" } } } },
     "/v1/telemetry/{norad}": {
       "get": {
-        "summary": "Live satellite telemetry",
-        "parameters": [
-          { "name": "norad", "in": "path", "required": true, "schema": { "type": "string", "example": "25544" } }
-        ],
-        "responses": { "200": { "description": "Position, altitude, velocity, footprint & visibility" } }
+        "summary": "Live satellite telemetry by NORAD catalog ID",
+        "parameters": [{ "name": "norad", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Satellite position & velocity" } }
       }
     },
     "/v1/gp/{norad}": {
       "get": {
-        "summary": "Live CelesTrak GP orbital elements",
+        "summary": "Live CelesTrak GP orbital elements by NORAD catalog ID",
+        "parameters": [{ "name": "norad", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "GP elements" } }
+      }
+    },
+    "/v1/catalog/satellites": {
+      "get": {
+        "summary": "Live CelesTrak GP satellite groups (stations, weather, military, gps-ops, galileo, beidou, glonass, geo, starlink, last-30-days, visual)",
         "parameters": [
-          { "name": "norad", "in": "path", "required": true, "schema": { "type": "string", "example": "25544" } }
+          { "name": "group", "in": "query", "schema": { "type": "string", "default": "stations" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 20 } }
         ],
-        "responses": { "200": { "description": "Orbital elements JSON" } }
+        "responses": { "200": { "description": "Live satellite catalog slice" } }
       }
     },
-    "/v1/weather": {
+    "/v1/weather": { "get": { "summary": "Live NOAA SWPC Kp index, solar wind, R/S/G scales, latest GOES flare & alerts count", "responses": { "200": { "description": "Space weather" } } } },
+    "/v1/alerts": {
       "get": {
-        "summary": "Live NOAA SWPC space weather",
-        "responses": { "200": { "description": "Kp index, geomagnetic storm status & solar wind speed" } }
+        "summary": "Live NOAA SWPC geomagnetic, solar radiation & radio blackout bulletins",
+        "parameters": [{ "name": "limit", "in": "query", "schema": { "type": "integer", "default": 12 } }],
+        "responses": { "200": { "description": "Active alerts" } }
       }
     },
-    "/v1/neo": {
+    "/v1/neo": { "get": { "summary": "Upcoming Near-Earth Object asteroid close approaches (NASA/JPL CNEOS)", "responses": { "200": { "description": "Close approaches" } } } },
+    "/v1/fireballs": {
       "get": {
-        "summary": "Upcoming Near-Earth Object close approaches",
-        "responses": { "200": { "description": "NASA/JPL CNEOS close approaches" } }
+        "summary": "Recent global atmospheric meteor & bolide fireball detections (NASA/JPL CNEOS)",
+        "parameters": [{ "name": "limit", "in": "query", "schema": { "type": "integer", "default": 10 } }],
+        "responses": { "200": { "description": "Fireball detections" } }
       }
     },
-    "/v1/launches": {
+    "/v1/launches": { "get": { "summary": "Upcoming global orbital rocket launches", "responses": { "200": { "description": "Upcoming launches" } } } },
+    "/v1/agencies": {
       "get": {
-        "summary": "Upcoming global rocket launches",
-        "responses": { "200": { "description": "Launch schedule from Launch Library 2" } }
+        "summary": "41 global space, meteorological & defense agencies",
+        "parameters": [
+          { "name": "country", "in": "query", "schema": { "type": "string" } },
+          { "name": "type", "in": "query", "schema": { "type": "string" } },
+          { "name": "region", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Agencies directory" } }
+      }
+    },
+    "/v1/weather-services": {
+      "get": {
+        "summary": "18 national & regional meteorological and Earth Observation satellite services",
+        "parameters": [
+          { "name": "country", "in": "query", "schema": { "type": "string" } },
+          { "name": "orbit", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Weather satellite programs" } }
+      }
+    },
+    "/v1/defense": {
+      "get": {
+        "summary": "Public Space Situational Awareness (SSA), planetary defense & unclassified security satellite families",
+        "parameters": [{ "name": "country", "in": "query", "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Defense & SSA directory" } }
+      }
+    },
+    "/v1/companies": {
+      "get": {
+        "summary": "40 global aerospace companies & supply-chain providers",
+        "parameters": [
+          { "name": "country", "in": "query", "schema": { "type": "string" } },
+          { "name": "sector", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Aerospace directory" } }
       }
     },
     "/v1/spaceports": {
       "get": {
-        "summary": "14 curated global orbital spaceports",
-        "responses": { "200": { "description": "Spaceport coordinates, rockets & operators" } }
+        "summary": "14 major global spaceports",
+        "parameters": [{ "name": "country", "in": "query", "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Spaceports list" } }
       }
     },
     "/v1/machines": {
       "get": {
-        "summary": "Flagship active machines & catalog benchmark",
-        "responses": { "200": { "description": "Flagship stations, telescopes, constellations, probes" } }
+        "summary": "Flagship orbital stations, telescopes, constellations & probes",
+        "parameters": [{ "name": "category", "in": "query", "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Flagship assets" } }
       }
     },
-    "/v1/photo": {
+    "/v1/missions/deep-space": {
       "get": {
-        "summary": "Allowlisted Edge-cached astronaut portrait proxy",
+        "summary": "Active & en-route deep-space, planetary & heliophysics missions",
         "parameters": [
-          { "name": "u", "in": "query", "required": true, "schema": { "type": "string", "format": "uri" } }
+          { "name": "status", "in": "query", "schema": { "type": "string" } },
+          { "name": "target", "in": "query", "schema": { "type": "string" } }
         ],
-        "responses": { "200": { "description": "Cached image bytes" } }
+        "responses": { "200": { "description": "Deep-space missions" } }
       }
     },
-    "/v1/badge.svg": {
+    "/v1/eclipses": {
       "get": {
-        "summary": "Embeddable live SVG status badge",
-        "responses": { "200": { "description": "image/svg+xml badge" } }
+        "summary": "2026–2030 solar & lunar eclipse calendar",
+        "parameters": [{ "name": "type", "in": "query", "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Eclipses list" } }
       }
     },
-    "/v1/llms.txt": {
-      "get": {
-        "summary": "AI-agent ready Markdown snapshot",
-        "responses": { "200": { "description": "text/plain Markdown context" } }
-      }
-    }
+    "/mcp": {
+      "get": { "summary": "Remote MCP server manifest (9 tools)", "responses": { "200": { "description": "MCP manifest" } } },
+      "post": { "summary": "Remote MCP JSON-RPC 2.0 endpoint (initialize, tools/list, tools/call)", "responses": { "200": { "description": "JSON-RPC response" } } }
+    },
+    "/v1/badge.svg": { "get": { "summary": "Embeddable live dark-mode SVG badge", "responses": { "200": { "description": "SVG image" } } } },
+    "/v1/llms.txt": { "get": { "summary": "AI-agent ready live Markdown summary", "responses": { "200": { "description": "Markdown summary" } } } },
+    "/openapi.json": { "get": { "summary": "OpenAPI 3.1.0 specification", "responses": { "200": { "description": "OpenAPI JSON" } } } }
   }
 }

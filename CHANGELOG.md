@@ -1,12 +1,23 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+## 2.0.0 — Global Space Compendium & MCP Server
+- Added **Remote HTTP MCP Server** (`POST /mcp`, `GET /mcp`) with 9 live space tools and a zero-dependency local stdio bridge (`mcp/server.mjs`).
+- Added **`src/compendium.js`** curated datasets (strictly public/unclassified):
+  - **41** global space, meteorological, and defense agencies (`/v1/agencies` with `?country=`, `?type=`, `?region=`).
+  - **18** national/regional weather & Earth Observation satellite services (`/v1/weather-services`).
+  - **12** public SSA & planetary defense networks + **12** unclassified security satellite families (`/v1/defense`).
+  - **40** global aerospace companies & supply-chain providers (`/v1/companies` with `?country=`, `?sector=`).
+  - **14** active & en-route deep-space, planetary, and solar missions (`/v1/missions/deep-space`).
+- Added live **CelesTrak GP satellite group** endpoint (`/v1/catalog/satellites?group=weather|military|stations|gps-ops|galileo|beidou|glonass|geo|starlink|last-30-days|visual`) with derived approximate altitude and orbital period.
+- Added live **NOAA SWPC alerts** (`/v1/alerts`) and upgraded `/v1/weather` with official R/S/G storm scales, latest GOES X-ray solar flare, and active alerts count.
+- Added live **NASA/JPL CNEOS meteor & bolide fireballs** (`/v1/fireballs`).
+- Added **`/v1/compendium`** meta-index endpoint and updated `/v1/snapshot`, `/v1/llms.txt`, `/docs`, and OpenAPI 3.1.0.
+- Added daily automated GitHub Actions health check workflow (`.github/workflows/daily-maintain.yml`).
 
-## [1.0.0] - 2026-12-23
-### Added
-- Multi-source consensus crew reconciliation engine (`src/consensus.js`) with confidence scoring (`0–1`), discrepancy detection, Unicode normalization, and non-human payload filtering.
-- Modular zero-key upstream providers (`src/providers.js`): Corquaid, Launch Library 2, Open Notify, Wikipedia REST, WhereTheISS.at, CelesTrak GP, NOAA SWPC (object & legacy array schema support), and NASA/JPL CNEOS Close Approaches.
-- Allowlisted Edge-cached portrait proxy (`/v1/photo`, 30-day cache) eliminating Wikimedia `429` errors.
-- One-call unified snapshot (`/v1/snapshot`), OpenAPI 3.1 spec (`/openapi.json`), AI-agent Markdown feed (`/v1/llms.txt`), interactive dark docs (`/docs`), and live SVG badge (`/v1/badge.svg`).
-- Curated reference catalog (`src/catalog.js`): active orbital stations, 14 global spaceports, and 12 flagship space machines.
-- Custom SVG hero banner & architecture diagram, GitHub Actions CI, issue/PR templates, `INSPIRATIONS.md`, `CONTRIBUTING.md`, `SECURITY.md`, and `CODE_OF_CONDUCT.md`.
+## 1.1.0 — Astronomy, Agencies & Provider-Neutral Docs
+- Added `/v1/look-angles`, `/v1/solar-system`, `/v1/eclipses`, `/v1/agencies`, `/v1/diff`, and query filters on `/v1/humans`, `/v1/spaceports`, and `/v1/machines`.
+- Isolated stale backup-only astronaut entries into `discrepancies`.
+- Made documentation, badges, banners, and OpenAPI descriptions runtime-neutral.
+
+## 1.0.0 — Initial Release
+- Consensus-verified humans in space, station metadata, live telemetry, CelesTrak GP elements, NOAA space weather, NASA/JPL NEOs, launches, spaceports, flagship machines, allowlisted photo proxy, SVG badge, OpenAPI 3.1, and `llms.txt`.

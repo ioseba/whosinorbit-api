@@ -1,25 +1,34 @@
 {
   "name": "whosinorbit-api",
-  "version": "1.0.0",
-  "description": "Open, unified, consensus-verified space intelligence API (humans in space, stations, telemetry, space weather, asteroids, launches, and AI-ready feeds) built for Cloudflare Workers.",
+  "version": "2.0.0",
+  "description": "Global Space Compendium & Remote MCP Server: consensus-verified humans in space, look angles, CelesTrak satellite groups (weather/military/GNSS), NOAA solar weather & alerts, NASA/JPL asteroids & meteor fireballs, 41 agencies, 18 weather fleets, 40 aerospace companies, and deep-space missions.",
   "type": "module",
   "license": "MIT",
+  "bin": {
+    "whosinorbit-mcp": "./mcp/server.mjs"
+  },
   "scripts": {
     "test": "node tests/consensus.test.mjs",
-    "check": "node --check src/index.js && node --check src/consensus.js && node --check src/providers.js && node --check src/catalog.js && node --check src/docs.js",
-    "dev": "npx wrangler dev",
-    "deploy": "npx wrangler deploy"
+    "mcp": "node mcp/server.mjs",
+    "check": "node --check src/index.js && node --check src/consensus.js && node --check src/astronomy.js && node --check src/providers.js && node --check src/catalog.js && node --check src/compendium.js && node --check src/mcp.js && node --check src/docs.js && node --check mcp/server.mjs"
   },
   "keywords": [
     "space",
     "api",
+    "mcp",
+    "model-context-protocol",
     "astronauts",
     "iss",
     "tiangong",
     "satellites",
-    "tle",
+    "celestrak",
     "space-weather",
-    "cloudflare-workers",
+    "noaa",
+    "asteroids",
+    "fireballs",
+    "planetary-defense",
+    "aerospace",
+    "astronomy",
     "openapi",
     "llms-txt"
   ]

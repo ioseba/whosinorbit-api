@@ -1,0 +1,75 @@
+name: Daily Compendium Health & Status
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax & unit tests
+        run: npm run check && npm test
+      - name: Verify live endpoints & refresh STATUS.md
+        run: |
+          node -e '
+            const fs = require("fs");
+            const endpoints = [
+              "/v1/compendium",
+              "/v1/humans",
+              "/v1/diff",
+              "/v1/weather",
+              "/v1/alerts",
+              "/v1/neo",
+              "/v1/fireballs",
+              "/v1/catalog/satellites?group=weather&limit=5",
+              "/v1/catalog/satellites?group=military&limit=5",
+              "/v1/agencies",
+              "/v1/weather-services",
+              "/v1/defense",
+              "/v1/companies",
+              "/v1/missions/deep-space",
+              "/mcp"
+            ];
+            (async () => {
+              const rows = [];
+              let okCount = 0;
+              for (const ep of endpoints) {
+                const t0 = Date.now();
+                let status = "ERR", ms = 0;
+                try {
+                  const r = await fetch("https://api.whosinorbit.com" + ep, { headers: { "User-Agent": "WhosInOrbit-HealthBot/2.0" } });
+                  status = r.status;
+                  ms = Date.now() - t0;
+                  if (r.ok) okCount++;
+                } catch (e) {
+                  status = String(e.message || "ERR").slice(0, 24);
+                  ms = Date.now() - t0;
+                }
+                rows.push(`| \`${ep}\` | ${status === 200 ? "OK" : status} | ${ms} ms |`);
+              }
+              const now = new Date().toISOString();
+              const md = `# Live API Health Status\n\nLast automated check: **${now}**  \nPassing endpoints: **${okCount}/${endpoints.length}**\n\n| Endpoint | Status | Latency |\n| :--- | :---: | ---: |\n${rows.join("\n")}\n`;
+              fs.writeFileSync("STATUS.md", md);
+              console.log(`Health check: ${okCount}/${endpoints.length} OK`);
+            })();
+          '
+      - name: Commit refreshed STATUS.md
+        run: |
+          if git diff --quiet STATUS.md; then
+            echo "No status change."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add STATUS.md
+            git commit -m "chore(status): refresh daily API health report"
+            git push
+          fi

@@ -1,165 +1,129 @@
 <div align="center">
+  <img src="./assets/banner.svg" alt="WhosInOrbit Global Space Compendium API v2.0" width="100%" />
 
-![WhosInOrbit Open Space API Banner](./assets/banner.svg)
+  <p>
+    <a href="https://api.whosinorbit.com/docs"><img src="https://api.whosinorbit.com/v1/badge.svg" alt="Live humans in space" /></a>
+    <img src="https://img.shields.io/badge/version-2.0.0-d4ff47?style=flat-square&labelColor=080c12" alt="Version 2.0.0" />
+    <img src="https://img.shields.io/badge/MCP-Remote_%2B_Stdio-58a6ff?style=flat-square&labelColor=080c12" alt="MCP Ready" />
+    <img src="https://img.shields.io/badge/OpenAPI-3.1.0-3fb950?style=flat-square&labelColor=080c12" alt="OpenAPI 3.1" />
+    <img src="https://img.shields.io/badge/license-MIT-8899ae?style=flat-square&labelColor=080c12" alt="MIT License" />
+    <img src="https://img.shields.io/badge/API_key-none_required-d4ff47?style=flat-square&labelColor=080c12" alt="Zero API Key" />
+  </p>
 
-# WhosInOrbit Open Space API
-
-**Unified, zero-key, consensus-verified space intelligence API built for Cloudflare Workers.**  
-Humans in space · Orbital telemetry · CelesTrak GP elements · NOAA space weather · NASA/JPL asteroids · Launches · Spaceports · AI-ready `llms.txt`
-
-[![CI](https://github.com/ioseba/whosinorbit-api/actions/workflows/ci.yml/badge.svg)](https://github.com/ioseba/whosinorbit-api/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-d4ff47?style=flat-square&labelColor=080c12)](./LICENSE)
-[![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1.0-8ab4f8?style=flat-square&labelColor=080c12)](./openapi.json)
-[![Cloudflare Workers](https://img.shields.io/badge/Edge-Cloudflare%20Workers-f38020?style=flat-square&labelColor=080c12)](https://workers.cloudflare.com/)
-[![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-c0cee0?style=flat-square&labelColor=080c12)](./package.json)
-[![Live API](https://img.shields.io/badge/Live-api.whosinorbit.com-d4ff47?style=flat-square&labelColor=080c12)](https://api.whosinorbit.com/docs)
-
-[![Live Humans in Space Badge](https://api.whosinorbit.com/v1/badge.svg)](https://api.whosinorbit.com/v1/humans)
-
-[Live Docs](https://api.whosinorbit.com/docs) · [Unified Snapshot](https://api.whosinorbit.com/v1/snapshot) · [OpenAPI 3.1](./openapi.json) · [llms.txt](https://api.whosinorbit.com/v1/llms.txt) · [Inspirations & Credits](./INSPIRATIONS.md)
-
+  <p>
+    <a href="https://api.whosinorbit.com/docs"><strong>Interactive Docs</strong></a> ·
+    <a href="https://api.whosinorbit.com/v1/compendium"><strong>Compendium Index</strong></a> ·
+    <a href="https://api.whosinorbit.com/v1/snapshot"><strong>Live Snapshot</strong></a> ·
+    <a href="https://api.whosinorbit.com/mcp"><strong>MCP Manifest</strong></a> ·
+    <a href="https://api.whosinorbit.com/openapi.json"><strong>OpenAPI 3.1</strong></a> ·
+    <a href="https://api.whosinorbit.com/v1/llms.txt"><strong>llms.txt</strong></a>
+  </p>
 </div>
 
 ---
 
-## Why This API?
+**WhosInOrbit Open Space API (`v2.0.0`)** is a zero-API-key, open-source **Global Space Compendium & Remote MCP Server** built on the standard Web Fetch API.
 
-Existing free space APIs are brilliant but fragmented: one returns astronauts, another returns raw TLEs, another returns space weather arrays, and another throws HTTP `429` errors on Wikimedia portraits.
+Existing space APIs are fragmented, rate-limited, or stale (some still list astronauts who returned months ago alongside test dummies like Starman). This repository unifies live community telemetry, NOAA solar alerts, NASA/JPL planetary defense feeds, CelesTrak orbital catalogs, and curated global reference directories behind **one consistent, consensus-verified API and Model Context Protocol (MCP) server**.
 
-**WhosInOrbit Open Space API** brings everything together under a single clean, Edge-cached, MIT-licensed JSON schema with **multi-source consensus verification**:
+---
 
-| Capability | Typical Single-Source API | WhosInOrbit Open Space API |
-| --- | --- | --- |
-| **Humans in space** | Single roster (can drift or stall) | **3-provider consensus** (`corquaid` + `launch-library-2` + `open-notify`) with `confidence` (`0–1`) & `discrepancies` |
-| **Non-human filtering** | Manual or missing | Automatically strips mannequins, plush indicators, `Starman`, `Laika`, and test payloads |
-| **Portraits & bios** | Often `null` or Wikimedia `429` | Official Wikipedia summaries + **30-day Edge-cached `/v1/photo` proxy** |
-| **Unified snapshot** | Requires 5+ HTTP requests | **1 call** (`GET /v1/snapshot`): crew + ISS + weather + asteroids + launches |
-| **Orbital elements & weather** | Separate incompatible APIs | Normalized `/v1/gp/:norad`, `/v1/weather` (NOAA Kp + wind), `/v1/neo` (JPL CAD) |
-| **AI / Agent readiness** | None | Native `/v1/llms.txt` & OpenAPI `3.1.0` |
-| **Embeddable badges** | None | Live dark-mode `/v1/badge.svg` showing count & confidence |
+## Why `v2.0.0` Stands Out
+
+- **Multi-Source Consensus Crew Tracking** — Reconciles live astronaut feeds, excludes non-human entries, isolates stale backup-only discrepancies into `/v1/diff`, and computes per-crew confidence scores.
+- **Remote HTTP & Local Stdio MCP Server (`/mcp`)** — Plug directly into Claude, Cursor, Codex, or Antigravity with **9 live space tools** and zero installation.
+- **Live Space Safety, Weather & Meteor Fireballs** — NOAA SWPC Kp index, solar wind, official **R/S/G storm scales**, latest GOES X-ray solar flare, active alerts (`/v1/alerts`), NASA/JPL asteroid close approaches (`/v1/neo`), and global bolide detections (`/v1/fireballs`).
+- **Live Orbital Catalog Slices (`/v1/catalog/satellites`)** — Real-time CelesTrak GP groups (`stations`, `weather`, `military`, `gps-ops`, `galileo`, `beidou`, `glonass`, `geo`, `starlink`, `last-30-days`, `visual`) with computed approximate altitude and orbital period.
+- **Global Space Compendium Reference Data** — **41** space/weather/defense agencies, **18** national meteorological & Earth observation satellite programs, **12** public SSA/planetary-defense networks + **12** unclassified security satellite families, **40** aerospace companies & suppliers, **14** spaceports, **14** deep-space missions, and **9** eclipses (2026–2030).
+- **Zero-Key & Edge Cached** — Allowlisted photo proxy (`/v1/photo`) eliminates Wikimedia HTTP 429 errors, plus embeddable SVG badge (`/v1/badge.svg`) and live AI summary (`/v1/llms.txt`).
 
 ---
 
 ## Architecture
 
-![WhosInOrbit Open Space API Architecture](./assets/architecture.svg)
+<p align="center">
+  <img src="./assets/architecture.svg" alt="WhosInOrbit Open Space API architecture" width="100%" />
+</p>
 
 ---
 
-## Live Endpoints
+## Endpoints
 
-Base URL: **`https://api.whosinorbit.com`**
+| Group | Endpoint | Description |
+| :--- | :--- | :--- |
+| **Meta & AI** | `GET /v1/compendium` | Meta index of all live feeds, curated totals, and MCP links |
+| | `GET /v1/snapshot` | One-call unified snapshot (crew, ISS, solar system, weather, NEOs, fireballs, launches) |
+| | `POST /mcp` | Remote Model Context Protocol (JSON-RPC 2.0) server with 9 tools |
+| | `GET /v1/llms.txt` | AI-agent ready live Markdown summary |
+| | `GET /v1/badge.svg` | Embeddable dark-mode live status badge |
+| **Humans** | `GET /v1/humans` | Consensus-verified humans in space (`?station=`, `?country=`) |
+| | `GET /v1/diff` | Consensus audit & stale-source discrepancy feed |
+| | `GET /v1/stations` | Active crewed stations enriched with live crew counts |
+| **Orbital & Sky** | `GET /v1/look-angles?lat=&lon=` | Observer azimuth, compass, elevation, slant range & horizon check |
+| | `GET /v1/solar-system` | Subsolar point, Moon phase/illumination & humanity streak |
+| | `GET /v1/telemetry/:norad` | Live satellite position, altitude, velocity & footprint |
+| | `GET /v1/gp/:norad` | Live CelesTrak GP orbital elements |
+| | `GET /v1/catalog/satellites?group=` | Live CelesTrak groups (`weather`, `military`, `stations`, `gps-ops`, `galileo`, `last-30-days`, …) |
+| **Safety & Weather** | `GET /v1/weather` | NOAA SWPC Kp, solar wind, R/S/G scales, latest solar flare & alert count |
+| | `GET /v1/alerts` | Live NOAA SWPC geomagnetic, radiation & radio blackout bulletins |
+| | `GET /v1/neo` | NASA/JPL CNEOS upcoming asteroid close approaches |
+| | `GET /v1/fireballs` | NASA/JPL CNEOS global atmospheric meteor/bolide detections |
+| **Global Compendium** | `GET /v1/agencies` | 41 space, meteorological & defense agencies (`?country=`, `?type=`, `?region=`) |
+| | `GET /v1/weather-services` | 18 national/regional weather & Earth Observation fleets (`?country=`, `?orbit=`) |
+| | `GET /v1/defense` | Public SSA, planetary defense & unclassified security satellite families |
+| | `GET /v1/companies` | 40 aerospace companies & supply-chain providers (`?country=`, `?sector=`) |
+| | `GET /v1/launches` | Upcoming global orbital rocket launches |
+| | `GET /v1/spaceports` | 14 major global spaceports (`?country=`) |
+| | `GET /v1/machines` | Flagship stations, telescopes, constellations & probes (`?category=`) |
+| | `GET /v1/missions/deep-space` | Active & en-route deep-space, planetary & solar missions (`?status=`, `?target=`) |
+| | `GET /v1/eclipses` | 2026–2030 solar & lunar eclipse calendar (`?type=solar|lunar`) |
 
-| Method | Endpoint | Description | Edge TTL |
-| --- | --- | --- | --- |
-| `GET` | `/docs` | Interactive dark-mode API documentation & live preview | 5m |
-| `GET` | `/openapi.json` | Machine-readable OpenAPI `3.1.0` specification | 1h |
-| `GET` | `/v1/snapshot` | **All-in-one:** consensus crew + ISS telemetry + space weather + NEOs + launches | 60s |
-| `GET` | `/v1/humans` | Consensus crew roster (`confidence`, `discrepancies`, bios & proxied portraits) | 15m |
-| `GET` | `/v1/stations` | Active orbital stations (`ISS`, `Tiangong`) enriched with live crew counts | 15m |
-| `GET` | `/v1/telemetry/:norad` | Live satellite coordinates, altitude, velocity, footprint & visibility | 15s |
-| `GET` | `/v1/gp/:norad` | Live CelesTrak GP orbital elements (`epoch`, `inclination`, `eccentricity`, `meanMotion`) | 1h |
-| `GET` | `/v1/weather` | Live NOAA SWPC planetary `Kp` index, storm scale (`Quiet`–`G5`) & solar wind | 10m |
-| `GET` | `/v1/neo` | Upcoming NASA/JPL CNEOS close-approach asteroids (lunar distance & velocity) | 1h |
-| `GET` | `/v1/launches` | Upcoming global orbital launches | 20m |
-| `GET` | `/v1/spaceports` | 14 curated global orbital launch sites (coordinates, inclinations & rockets) | 24h |
-| `GET` | `/v1/machines` | Flagship active space hardware + `32,258` catalog benchmark | 24h |
-| `GET` | `/v1/photo?u=<url>` | Strict allowlisted Edge-cached astronaut portrait proxy | 30d |
-| `GET` | `/v1/badge.svg` | Embeddable live SVG badge (`count · confidence%`) | 15m |
-| `GET` | `/v1/llms.txt` | AI/LLM-ready live Markdown summary | 5m |
-
----
-
-## Quick Usage Examples
-
-### cURL
-```bash
-# One-call unified space snapshot
-curl https://api.whosinorbit.com/v1/snapshot
-
-# Consensus-verified humans in space
-curl https://api.whosinorbit.com/v1/humans
-
-# Live ISS telemetry (NORAD 25544) & CelesTrak GP orbital elements
-curl https://api.whosinorbit.com/v1/telemetry/25544
-curl https://api.whosinorbit.com/v1/gp/25544
-
-# Space weather & next close-approach asteroids
-curl https://api.whosinorbit.com/v1/weather
-curl https://api.whosinorbit.com/v1/neo
-```
-
-### JavaScript / TypeScript
-```js
-const res = await fetch("https://api.whosinorbit.com/v1/snapshot");
-const { humans, issTelemetry, spaceWeather, closeApproaches } = await res.json();
-
-console.log(`${humans.totalHumans} humans in space (confidence: ${humans.overallConfidence})`);
-console.log(`ISS altitude: ${issTelemetry.altitudeKm} km`);
-console.log(`Space weather: Kp ${spaceWeather.kpIndex} (${spaceWeather.geomagneticStatus})`);
-console.log(`Next asteroid: ${closeApproaches.objects[0].designation} (${closeApproaches.objects[0].distanceLunar} LD)`);
-```
-
-### Python
-```python
-import requests
-
-data = requests.get("https://api.whosinorbit.com/v1/humans", timeout=10).json()
-print(f"{data['totalHumans']} humans verified across {data['providersResponded']}")
-for member in data["crew"]:
-    print(f"- {member['name']} ({member['station']}) [confidence {member['confidence']}]")
-```
-
-### Embed Live Badge in Markdown
-```markdown
-[![Humans in Space](https://api.whosinorbit.com/v1/badge.svg)](https://api.whosinorbit.com/v1/humans)
-```
+> **Public Data Policy:** All defense, SSA, and security references strictly reflect publicly disclosed, unclassified programs and published orbital catalogs.
 
 ---
 
-## Self-Hosting (Cloudflare Workers Free Tier)
+## Connect via MCP (AI Assistants)
 
-Zero npm runtime dependencies required:
+### Remote HTTP JSON-RPC
 
 ```bash
-git clone https://github.com/ioseba/whosinorbit-api.git
-cd whosinorbit-api
+curl -X POST https://api.whosinorbit.com/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
 
-# Syntax check & consensus engine unit tests
+### Local Stdio Bridge (Zero Dependencies)
+
+```json
+{
+  "mcpServers": {
+    "whosinorbit-space": {
+      "command": "node",
+      "args": ["/path/to/whosinorbit-api/mcp/server.mjs"]
+    }
+  }
+}
+```
+
+Available MCP tools: `get_humans_in_space`, `get_space_snapshot`, `get_space_weather_and_alerts`, `get_fireballs_and_neos`, `get_satellite_look_angles`, `get_satellite_catalog_group`, `search_space_agencies_and_companies`, `get_weather_and_defense_programs`, `get_deep_space_missions`.
+
+---
+
+## Quick Verification & Testing
+
+```bash
 npm run check
 npm test
-
-# Run locally
-npx wrangler dev
-
-# Deploy to your own Cloudflare account
-npx wrangler deploy
 ```
 
----
-
-## Open-Source Credits & Inspirations
-
-This project is built with deep respect for the open spaceflight, astronomy, and amateur-radio communities. Every upstream response includes explicit `source` attribution. See **[INSPIRATIONS.md](./INSPIRATIONS.md)** for the full landscape review covering:
-
-- [corquaid/international-space-station-APIs](https://github.com/corquaid/international-space-station-APIs) & [corquaid/api-iss-tracker](https://github.com/corquaid/api-iss-tracker)
-- [Launch Library 2 (The Space Devs)](https://thespacedevs.com/)
-- [Open Notify](http://open-notify.org/)
-- [WhereTheISS.at](https://wheretheiss.at/)
-- [CelesTrak](https://celestrak.org/) & [Space-Track.org](https://www.space-track.org/)
-- [NOAA SWPC](https://www.swpc.noaa.gov/)
-- [NASA/JPL CNEOS](https://ssd-api.jpl.nasa.gov/) & [NASA Open APIs](https://api.nasa.gov/)
-- [SatNOGS (Libre Space Foundation)](https://satnogs.org/)
-- [GCAT (Jonathan McDowell)](https://planet4589.org/space/gcat/)
-- [r-spacex/SpaceX-API](https://github.com/r-spacex/SpaceX-API), [ivanstan/tle-api](https://github.com/ivanstan/tle-api), [orbitalindex/awesome-space](https://github.com/orbitalindex/awesome-space), [juliensimon/space-datasets](https://github.com/juliensimon/space-datasets), [JoaoMRB/EarthLive](https://github.com/JoaoMRB/EarthLive)
+Daily automated health checks and catalog audits run via GitHub Actions (`.github/workflows/daily-maintain.yml`) and the companion local maintainer toolkit.
 
 ---
 
-## Contributing & Security
+## Open Credits & Inspirations
 
-- **[CONTRIBUTING.md](./CONTRIBUTING.md)** — How to propose a new upstream provider or add tests
-- **[SECURITY.md](./SECURITY.md)** — Vulnerability reporting & SSRF allowlist design
-- **[CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)** — Community standards
-- **[CHANGELOG.md](./CHANGELOG.md)** — Release history
+See [`INSPIRATIONS.md`](./INSPIRATIONS.md) for full attribution to **Corquaid**, **The Space Devs (Launch Library 2)**, **CelesTrak**, **NOAA SWPC**, **NASA/JPL CNEOS**, **WhereTheISS.at**, **Open Notify**, and the broader open-source space community.
 
-Licensed under the **[MIT License](./LICENSE)**.
+## License
+
+[MIT](./LICENSE) — free for commercial, research, and hobby use with attribution.

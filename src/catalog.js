@@ -44,3 +44,36 @@ export const FLAGSHIP_MACHINES = [
   { id: "voyager-1", name: "Voyager 1", category: "deepspace", orbit: "Interstellar", noradId: null, agency: "NASA JPL" },
   { id: "perseverance", name: "Perseverance Rover", category: "planetary", orbit: "Mars Jezero Crater", noradId: null, agency: "NASA JPL" }
 ];
+
+export const SPACE_AGENCIES = [
+  { code: "NASA", name: "National Aeronautics and Space Administration", country: "US", type: "agency", founded: 1958, headquarters: "Washington, D.C.", website: "https://www.nasa.gov/" },
+  { code: "ESA", name: "European Space Agency", country: "EU", type: "agency", founded: 1975, headquarters: "Paris, France", website: "https://www.esa.int/" },
+  { code: "RFSA", name: "Roscosmos State Space Corporation", country: "RU", type: "agency", founded: 1992, headquarters: "Moscow, Russia", website: "https://www.roscosmos.ru/" },
+  { code: "CNSA", name: "China National Space Administration", country: "CN", type: "agency", founded: 1993, headquarters: "Beijing, China", website: "https://www.cnsa.gov.cn/english/" },
+  { code: "CMSA", name: "China Manned Space Agency", country: "CN", type: "agency", founded: 1992, headquarters: "Beijing, China", website: "https://en.cmse.gov.cn/" },
+  { code: "JAXA", name: "Japan Aerospace Exploration Agency", country: "JP", type: "agency", founded: 2003, headquarters: "Chofu, Tokyo", website: "https://global.jaxa.jp/" },
+  { code: "ISRO", name: "Indian Space Research Organisation", country: "IN", type: "agency", founded: 1969, headquarters: "Bengaluru, India", website: "https://www.isro.gov.in/" },
+  { code: "CSA", name: "Canadian Space Agency", country: "CA", type: "agency", founded: 1989, headquarters: "Longueuil, Quebec", website: "https://www.asc-csa.gc.ca/" },
+  { code: "CNES", name: "Centre national d'études spatiales", country: "FR", type: "agency", founded: 1961, headquarters: "Paris, France", website: "https://cnes.fr/en" },
+  { code: "DLR", name: "German Aerospace Center", country: "DE", type: "agency", founded: 1969, headquarters: "Cologne, Germany", website: "https://www.dlr.de/en" },
+  { code: "ASI", name: "Italian Space Agency", country: "IT", type: "agency", founded: 1988, headquarters: "Rome, Italy", website: "https://www.asi.it/en/" },
+  { code: "UKSA", name: "UK Space Agency", country: "GB", type: "agency", founded: 2010, headquarters: "Swindon, UK", website: "https://www.gov.uk/government/organisations/uk-space-agency" },
+  { code: "KARI", name: "Korea Aerospace Research Institute", country: "KR", type: "agency", founded: 1989, headquarters: "Daejeon, South Korea", website: "https://www.kari.re.kr/eng/" },
+  { code: "MBRSC", name: "Mohammed Bin Rashid Space Centre", country: "AE", type: "agency", founded: 2006, headquarters: "Dubai, UAE", website: "https://www.mbrsc.ae/" },
+  { code: "SUPARCO", name: "Pakistan Space & Upper Atmosphere Research Commission", country: "PK", type: "agency", founded: 1961, headquarters: "Islamabad, Pakistan", website: "https://www.suparco.gov.pk/" },
+  { code: "SPACEX", name: "SpaceX", country: "US", type: "commercial", founded: 2002, headquarters: "Starbase, Texas", website: "https://www.spacex.com/" },
+  { code: "BLUE", name: "Blue Origin", country: "US", type: "commercial", founded: 2000, headquarters: "Kent, Washington", website: "https://www.blueorigin.com/" },
+  { code: "RKLB", name: "Rocket Lab", country: "US", type: "commercial", founded: 2006, headquarters: "Long Beach, California", website: "https://www.rocketlabusa.com/" }
+];
+
+export const ECLIPSES_CALENDAR = [
+  { dateUtc: "2026-02-17", type: "solar", kind: "Annular", regions: "Antarctica, Southern Ocean, South America tip" },
+  { dateUtc: "2026-03-03", type: "lunar", kind: "Total", regions: "Americas, East Asia, Australia, Pacific" },
+  { dateUtc: "2026-08-12", type: "solar", kind: "Total", regions: "Greenland, Iceland, Northern Spain, Portugal" },
+  { dateUtc: "2026-08-28", type: "lunar", kind: "Partial", regions: "Americas, Europe, Africa" },
+  { dateUtc: "2027-02-06", type: "solar", kind: "Annular", regions: "Chile, Argentina, Atlantic, West Africa" },
+  { dateUtc: "2027-08-02", type: "solar", kind: "Total", regions: "Southern Spain, Morocco, Egypt, Saudi Arabia, Yemen" },
+  { dateUtc: "2028-07-22", type: "solar", kind: "Total", regions: "Australia, New Zealand" },
+  { dateUtc: "2029-06-26", type: "lunar", kind: "Total", regions: "Americas, Europe, Africa" },
+  { dateUtc: "2030-11-25", type: "solar", kind: "Total", regions: "Southern Africa, Indian Ocean, Australia" }
+];
