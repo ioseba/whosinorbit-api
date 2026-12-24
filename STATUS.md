@@ -1,53 +1,56 @@
 # Live API Health Status
 
-Last automated audit: **2026-12-24T08:19:30.658Z**  
-API endpoints passing: **0/23**  
-Public upstream feeds passing: **0/12**  
+Last automated audit: **2026-12-24T11:41:25.538Z**  
+API endpoints passing: **27/27**  
+Public upstream feeds passing: **11/12**  
 Unit tests & syntax check: **PASS**  
-Humans in space (live consensus): **n/a** (confidence: n/a)
+Humans in space (live consensus): **10** (confidence: 1)
 
 ## API Endpoints
 
 | Endpoint | Status | Latency |
 | :--- | :---: | ---: |
-| `/v1/compendium` | ERR | 8452 ms |
-| `/v1/humans` | ERR | 8013 ms |
-| `/v1/diff` | ERR | 8081 ms |
-| `/v1/stations` | ERR | 8081 ms |
-| `/v1/look-angles?lat=40.42&lon=-3.70&norad=25544` | ERR | 8079 ms |
-| `/v1/solar-system` | ERR | 8079 ms |
-| `/v1/weather` | ERR | 8078 ms |
-| `/v1/alerts` | ERR | 8077 ms |
-| `/v1/neo` | ERR | 8076 ms |
-| `/v1/fireballs` | ERR | 8075 ms |
-| `/v1/catalog/satellites?group=weather&limit=5` | ERR | 8074 ms |
-| `/v1/catalog/satellites?group=military&limit=5` | ERR | 8073 ms |
-| `/v1/agencies` | ERR | 8072 ms |
-| `/v1/weather-services` | ERR | 8072 ms |
-| `/v1/defense` | ERR | 8071 ms |
-| `/v1/companies` | ERR | 8070 ms |
-| `/v1/spaceports` | ERR | 8051 ms |
-| `/v1/machines` | ERR | 8050 ms |
-| `/v1/missions/deep-space` | ERR | 8049 ms |
-| `/v1/eclipses` | ERR | 8049 ms |
-| `/mcp` | ERR | 8048 ms |
-| `/openapi.json` | ERR | 8047 ms |
-| `/v1/llms.txt` | ERR | 8046 ms |
+| `/v1/compendium` | OK | 233 ms |
+| `/v1/humans` | OK | 121 ms |
+| `/v1/diff` | OK | 54 ms |
+| `/v1/stations` | OK | 46 ms |
+| `/v1/look-angles?lat=40.42&lon=-3.70&norad=25544` | OK | 1042 ms |
+| `/v1/solar-system` | OK | 41 ms |
+| `/v1/weather` | OK | 51 ms |
+| `/v1/alerts` | OK | 52 ms |
+| `/v1/neo` | OK | 533 ms |
+| `/v1/fireballs` | OK | 586 ms |
+| `/v1/catalog/satellites?group=weather&limit=5` | OK | 426 ms |
+| `/v1/catalog/satellites?group=military&limit=5` | OK | 297 ms |
+| `/v1/agencies` | OK | 32 ms |
+| `/v1/weather-services` | OK | 78 ms |
+| `/v1/defense` | OK | 46 ms |
+| `/v1/companies` | OK | 44 ms |
+| `/v1/spaceports` | OK | 44 ms |
+| `/v1/machines` | OK | 28 ms |
+| `/v1/missions/deep-space` | OK | 33 ms |
+| `/v1/eclipses` | OK | 46 ms |
+| `/v1/dsn` | OK | 271 ms |
+| `/v1/ephemeris` | OK | 40 ms |
+| `/v1/stars` | OK | 29 ms |
+| `/v1/gp/25544` | OK | 51 ms |
+| `/mcp` | OK | 50 ms |
+| `/openapi.json` | OK | 47 ms |
+| `/v1/llms.txt` | OK | 971 ms |
 
 ## Upstream Data Feeds
 
 | Feed | Status | Latency |
 | :--- | :---: | ---: |
-| `corquaid-people` | ERR | 8041 ms |
-| `ll2-stations` | ERR | 8816 ms |
-| `open-notify` | ERR | 8814 ms |
-| `wheretheiss` | ERR | 8812 ms |
-| `celestrak-weather` | ERR | 8801 ms |
-| `celestrak-military` | ERR | 8799 ms |
-| `noaa-kp` | ERR | 8798 ms |
-| `noaa-scales` | ERR | 8794 ms |
-| `noaa-alerts` | ERR | 8794 ms |
-| `noaa-flares` | ERR | 8793 ms |
-| `jpl-cad` | ERR | 8790 ms |
-| `jpl-fireball` | ERR | 8859 ms |
-
+| `corquaid-people` | OK | 462 ms |
+| `ll2-stations` | 404 | 446 ms |
+| `open-notify` | OK | 442 ms |
+| `wheretheiss` | OK | 1727 ms |
+| `celestrak-weather` | OK | 1321 ms |
+| `celestrak-military` | OK | 953 ms |
+| `noaa-kp` | OK | 100 ms |
+| `noaa-scales` | OK | 82 ms |
+| `noaa-alerts` | OK | 24 ms |
+| `noaa-flares` | OK | 23 ms |
+| `jpl-cad` | OK | 766 ms |
+| `jpl-fireball` | OK | 669 ms |

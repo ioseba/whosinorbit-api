@@ -89,4 +89,4 @@ const callRes = await handleMcpRequest(
 );
 assert.ok(callRes.result.content[0].text.includes(String(DEEP_SPACE_MISSIONS.length)));
 
-console.log(`PASS: v2.0 consensus, astronomy, compendium (${EXTENDED_AGENCIES.length} agencies, ${WEATHER_SATELLITE_SERVICES.length} weather, ${DEFENSE_SSA_PROGRAMS.length} defense/SSA, ${AEROSPACE_COMPANIES.length} companies, ${DEEP_SPACE_MISSIONS.length} deep-space), and MCP (${MCP_TOOLS.length} tools) verified.`);
+console.log(`PASS: v2.1 consensus, astronomy, compendium (${EXTENDED_AGENCIES.length} agencies, ${WEATHER_SATELLITE_SERVICES.length} weather, ${DEFENSE_SSA_PROGRAMS.length} defense/SSA, ${AEROSPACE_COMPANIES.length} companies, ${DEEP_SPACE_MISSIONS.length} deep-space), and MCP (${MCP_TOOLS.length} tools) verified.`);
