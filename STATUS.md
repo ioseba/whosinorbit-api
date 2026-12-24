@@ -2,7 +2,7 @@
 
 Last automated audit: **2026-12-24T11:41:25.538Z**  
 API endpoints passing: **27/27**  
-Public upstream feeds passing: **11/12**  
+Public upstream feeds passing: **12/12**  
 Unit tests & syntax check: **PASS**  
 Humans in space (live consensus): **10** (confidence: 1)
 
@@ -43,7 +43,7 @@ Humans in space (live consensus): **10** (confidence: 1)
 | Feed | Status | Latency |
 | :--- | :---: | ---: |
 | `corquaid-people` | OK | 462 ms |
-| `ll2-stations` | 404 | 446 ms |
+| `ll2-stations` (`/2.3.0/space_stations/`) | OK | 857 ms |
 | `open-notify` | OK | 442 ms |
 | `wheretheiss` | OK | 1727 ms |
 | `celestrak-weather` | OK | 1321 ms |
