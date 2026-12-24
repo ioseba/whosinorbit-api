@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0 — Deep Space Network, JPL Ephemeris, Star Catalog & Orbital Sapphire Identity
+- Added **`GET /v1/dsn`** for live NASA Deep Space Network dish telemetry (Goldstone, Madrid, Canberra) and active spacecraft radio links.
+- Added **`GET /v1/ephemeris`** for live JPL Horizons heliocentric state vectors covering 8 planets and 16 deep-space/interstellar probes.
+- Added **`GET /v1/stars`** serving the bright J2000 star catalog and constellation polyline pairs for 3D sky rendering.
+- Expanded remote HTTP & stdio MCP server from 9 to **11 tools** (`get_dsn_live_telemetry`, `get_solar_system_ephemeris`).
+- Updated interactive docs (`/docs`), banner/architecture SVGs, live status badge, and README to the **Orbital Sapphire** palette and ascending shuttle mark.
+- Synced `openapi.json`, `v1/llms.txt`, and source headers to `v2.1.0`.
+
 ## 2.0.0 — Global Space Compendium & MCP Server
 - Added **Remote HTTP MCP Server** (`POST /mcp`, `GET /mcp`) with 9 live space tools and a zero-dependency local stdio bridge (`mcp/server.mjs`).
 - Added **`src/compendium.js`** curated datasets (strictly public/unclassified):

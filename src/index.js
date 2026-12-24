@@ -1,4 +1,4 @@
-// WhosInOrbit Open Space API v2.0.0 — Global Space Compendium & Remote MCP Server
+// WhosInOrbit Open Space API v2.1.0 — Global Space Compendium & Remote MCP Server
 // Standard Web Fetch API runtime with zero API keys required.
 
 import { reconcileCrew } from "./consensus.js";

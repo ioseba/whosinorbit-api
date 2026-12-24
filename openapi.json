@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "WhosInOrbit Global Space Compendium API",
-    "version": "2.0.0",
-    "description": "Open-source, zero-key global space intelligence API and remote MCP server. Unifies multi-source consensus crew tracking, observer look angles, solar system state, CelesTrak orbital groups (weather, military, stations, GNSS, recent launches), NOAA SWPC space weather/scales/alerts/flares, NASA/JPL NEOs & meteor fireballs, 41 global agencies, 18 meteorological/EO fleets, public SSA & planetary defense networks, 40 aerospace companies, deep-space missions, and AI-ready Markdown feeds.",
+    "version": "2.1.0",
+    "description": "Open-source, zero-key global space intelligence API and remote MCP server (11 tools). Unifies multi-source consensus crew tracking, live NASA Deep Space Network telemetry, JPL Horizons ephemeris for 8 planets & 16 probes, bright J2000 star catalog, observer look angles, solar system state, CelesTrak orbital groups (weather, military, stations, GNSS, recent launches), NOAA SWPC space weather/scales/alerts/flares, NASA/JPL NEOs & meteor fireballs, 41 global agencies, 18 meteorological/EO fleets, public SSA & planetary defense networks, 40 aerospace companies, deep-space missions, and AI-ready Markdown feeds.",
     "license": { "name": "MIT", "url": "https://opensource.org/licenses/MIT" }
   },
   "servers": [{ "url": "https://api.whosinorbit.com", "description": "Public Global Edge API" }],
@@ -144,8 +144,11 @@
         "responses": { "200": { "description": "Eclipses list" } }
       }
     },
+    "/v1/dsn": { "get": { "summary": "Live NASA Deep Space Network dish telemetry (Goldstone, Madrid, Canberra) & active spacecraft radio links", "responses": { "200": { "description": "Active DSN antenna links" } } } },
+    "/v1/ephemeris": { "get": { "summary": "Live JPL Horizons heliocentric state vectors for 8 planets & 16 deep-space/interstellar probes", "responses": { "200": { "description": "Heliocentric ephemeris vectors" } } } },
+    "/v1/stars": { "get": { "summary": "Bright J2000 star catalog and constellation polyline pairs for 3D sky rendering", "responses": { "200": { "description": "J2000 star catalog" } } } },
     "/mcp": {
-      "get": { "summary": "Remote MCP server manifest (9 tools)", "responses": { "200": { "description": "MCP manifest" } } },
+      "get": { "summary": "Remote MCP server manifest (11 tools)", "responses": { "200": { "description": "MCP manifest" } } },
       "post": { "summary": "Remote MCP JSON-RPC 2.0 endpoint (initialize, tools/list, tools/call)", "responses": { "200": { "description": "JSON-RPC response" } } }
     },
     "/v1/badge.svg": { "get": { "summary": "Embeddable live dark-mode SVG badge", "responses": { "200": { "description": "SVG image" } } } },

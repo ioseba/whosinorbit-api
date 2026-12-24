@@ -1,4 +1,4 @@
-// Global Space Compendium — Curated, structured reference datasets bundled with whosinorbit-api v2.0.0.
+// Global Space Compendium — Curated, structured reference datasets bundled with whosinorbit-api v2.1.0.
 // Covers space agencies, national meteorological/EO satellite programs, public space defense/SSA networks,
 // global aerospace companies & supply-chain providers, unclassified security satellite families,
 // deep-space missions, and historic milestones. Strictly public, unclassified information.
