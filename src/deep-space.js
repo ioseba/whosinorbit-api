@@ -59,8 +59,8 @@ export const HORIZONS_BODIES = [
   { id: "uranus", command: "799", name: "Uranus", kind: "planet", color: "#7dd3fc", radiusAu: 19.201 },
   { id: "neptune", command: "899", name: "Neptune", kind: "planet", color: "#60a5fa", radiusAu: 30.047 },
 
-  { id: "voyager-1", command: "-31", dsnCode: "VGR1", name: "Voyager 1", agency: "NASA JPL", kind: "interstellar", launched: "1977-09-05", status: "Active", color: "#d4ff47", note: "Farthest human-made object in history (crossed heliopause 2012)." },
-  { id: "voyager-2", command: "-32", dsnCode: "VGR2", name: "Voyager 2", agency: "NASA JPL", kind: "interstellar", launched: "1977-08-20", status: "Active", color: "#d4ff47", note: "Only spacecraft to fly by all four giant planets." },
+  { id: "voyager-1", command: "-31", dsnCode: "VGR1", name: "Voyager 1", agency: "NASA JPL", kind: "interstellar", launched: "1977-09-05", status: "Active", color: "#38bdf8", note: "Farthest human-made object in history (crossed heliopause 2012)." },
+  { id: "voyager-2", command: "-32", dsnCode: "VGR2", name: "Voyager 2", agency: "NASA JPL", kind: "interstellar", launched: "1977-08-20", status: "Active", color: "#7dd3fc", note: "Only spacecraft to fly by all four giant planets." },
   { id: "pioneer-10", command: "-23", name: "Pioneer 10", agency: "NASA Ames", kind: "interstellar", launched: "1972-03-02", status: "Silent", color: "#8899ae", note: "First spacecraft through asteroid belt & Jupiter flyby (last signal 2003)." },
   { id: "pioneer-11", command: "-24", name: "Pioneer 11", agency: "NASA Ames", kind: "interstellar", launched: "1973-04-06", status: "Silent", color: "#8899ae", note: "First Saturn flyby (last signal 1995)." },
   { id: "new-horizons", command: "-98", dsnCode: "NHPC", name: "New Horizons", agency: "NASA/APL", kind: "deepspace", launched: "2006-01-19", status: "Active", color: "#a5f3fc", note: "First Pluto flyby (2015); now exploring the Kuiper Belt." },

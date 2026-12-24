@@ -1,4 +1,4 @@
-// Interactive dark Vantage API docs (/docs), embeddable SVG badge, and /v1/llms.txt renderer.
+// Interactive Orbital Sapphire API docs (/docs), embeddable SVG badge, and /v1/llms.txt renderer.
 
 export function renderBadgeSvg(humans) {
   const count = Number.isFinite(Number(humans?.totalHumans)) ? Number(humans.totalHumans) : 0;
@@ -6,11 +6,11 @@ export function renderBadgeSvg(humans) {
   const label = "humans in space";
   const value = `${count} · ${conf}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="212" height="24" role="img" aria-label="${label}: ${value}">
-  <rect width="212" height="24" rx="4" fill="#080c12" stroke="#223044"/>
-  <circle cx="12" cy="12" r="3.5" fill="#d4ff47"/>
-  <text x="23" y="16" fill="#c0cee0" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11">${label}</text>
-  <rect x="128" y="2" width="82" height="20" rx="3" fill="#131e2d"/>
-  <text x="169" y="16" text-anchor="middle" fill="#d4ff47" font-family="ui-monospace,monospace" font-size="11" font-weight="600">${value}</text>
+  <rect width="212" height="24" rx="4" fill="#050a14" stroke="#1e2f4a"/>
+  <circle cx="12" cy="12" r="3.5" fill="#38bdf8"/>
+  <text x="23" y="16" fill="#c5d4e8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11">${label}</text>
+  <rect x="128" y="2" width="82" height="20" rx="3" fill="#0b1526"/>
+  <text x="169" y="16" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="11" font-weight="600">${value}</text>
 </svg>`;
 }
 
@@ -24,9 +24,9 @@ export function renderLlmsTxt(origin, snapshot) {
   const neo = snapshot?.closeApproaches?.objects?.[0];
   const fb = snapshot?.recentFireballs?.events?.[0];
   const t = snapshot?.compendiumTotals;
-  return `# WhosInOrbit Global Space Compendium API (v2.0.0)
+  return `# WhosInOrbit Global Space Compendium API (v2.1.0)
 Base URL: ${origin}
-Remote MCP Server: ${origin}/mcp (HTTP JSON-RPC 2.0)
+Remote MCP Server: ${origin}/mcp (HTTP JSON-RPC 2.0, 11 tools)
 OpenAPI 3.1: ${origin}/openapi.json
 Compendium Index: ${origin}/v1/compendium
 
@@ -53,6 +53,9 @@ ${crewLines || "- unavailable"}
 - GET ${origin}/v1/telemetry/25544
 - GET ${origin}/v1/gp/25544
 - GET ${origin}/v1/catalog/satellites?group=weather&limit=20
+- GET ${origin}/v1/dsn
+- GET ${origin}/v1/ephemeris
+- GET ${origin}/v1/stars
 - GET ${origin}/v1/weather
 - GET ${origin}/v1/alerts
 - GET ${origin}/v1/neo
@@ -82,8 +85,11 @@ export function renderDocsHtml(origin) {
     ["GET", "/v1/look-angles?lat=&lon=", "Observer azimuth, compass, elevation, slant range & horizon visibility for any spacecraft."],
     ["GET", "/v1/solar-system", "Subsolar point, Moon phase & illumination %, continuous human spaceflight streak & ISS orbits."],
     ["GET", "/v1/telemetry/:norad", "Live satellite position, altitude, velocity, footprint & visibility (default 25544 ISS)."],
-    ["GET", "/v1/gp/:norad", "Live CelesTrak GP orbital elements for a NORAD catalog ID."],
+    ["GET", "/v1/gp/:norad", "Live CelesTrak GP orbital elements for a NORAD catalog ID (includes meanAnomalyDeg & bstar)."],
     ["GET", "/v1/catalog/satellites?group=", "Live CelesTrak GP groups: weather, military, stations, gps-ops, galileo, beidou, geo, starlink, last-30-days."],
+    ["GET", "/v1/dsn", "Live NASA Deep Space Network dish telemetry (Goldstone, Madrid, Canberra) & active spacecraft radio links."],
+    ["GET", "/v1/ephemeris", "Live JPL Horizons heliocentric state vectors for 8 planets & 16 deep-space/interstellar probes."],
+    ["GET", "/v1/stars", "Bright J2000 star catalog and constellation polyline pairs for 3D sky rendering."],
     ["GET", "/v1/weather", "Live NOAA SWPC Kp index, solar wind, R/S/G storm scales, latest GOES flare & active alert count."],
     ["GET", "/v1/alerts", "Live NOAA SWPC geomagnetic, radiation & radio blackout alert bulletins."],
     ["GET", "/v1/neo", "Upcoming Near-Earth Object asteroid close approaches from NASA/JPL CNEOS CAD."],
@@ -97,9 +103,9 @@ export function renderDocsHtml(origin) {
     ["GET", "/v1/machines", "Curated flagship stations, telescopes, constellations & probes (?category=telescope)."],
     ["GET", "/v1/missions/deep-space", "Active & en-route deep-space, planetary & solar missions (?status=, ?target=)."],
     ["GET", "/v1/eclipses", "2026–2030 solar & lunar eclipses calendar (?type=solar|lunar)."],
-    ["POST", "/mcp", "Remote Model Context Protocol (MCP) JSON-RPC 2.0 server with 9 live space tools."],
+    ["POST", "/mcp", "Remote Model Context Protocol (MCP) JSON-RPC 2.0 server with 11 live space tools."],
     ["GET", "/v1/photo?u=<url>", "Allowlisted cached (30d) image proxy avoiding Wikimedia HTTP 429 rate limits."],
-    ["GET", "/v1/badge.svg", "Embeddable dark-mode SVG status badge with live count & confidence score."],
+    ["GET", "/v1/badge.svg", "Embeddable Orbital Sapphire SVG status badge with live count & confidence score."],
     ["GET", "/v1/llms.txt", "AI-agent ready live Markdown summary."],
     ["GET", "/openapi.json", "OpenAPI 3.1.0 machine-readable specification."]
   ];
@@ -109,35 +115,53 @@ export function renderDocsHtml(origin) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>WhosInOrbit Global Space Compendium API v2.0 — Docs</title>
+  <meta name="theme-color" content="#050a14">
+  <title>WhosInOrbit Global Space Compendium API v2.1.0 — Docs</title>
   <style>
-    :root{--bg:#080c12;--bg2:#101722;--ink:#f0f5fa;--ink2:#c0cee0;--muted:#8899ae;--line:#223044;--lime:#d4ff47}
+    :root{--bg:#050a14;--bg2:#0b1526;--ink:#f2f6fc;--ink2:#c5d4e8;--muted:#8899ae;--line:#1e2f4a;--accent:#38bdf8;--accent-hi:#7dd3fc;--accent-ink:#050a14;--indigo:#6366f1}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif;line-height:1.5}
     .wrap{max-width:1080px;margin:0 auto;padding:40px 20px}
-    h1{font-size:2.3rem;font-weight:400;margin:0 0 8px;letter-spacing:-.02em}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+    h1{font-size:2.2rem;font-weight:400;margin:0;letter-spacing:-.02em}
     .lead{color:var(--ink2);max-width:68ch;margin:0 0 24px}
     .row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
-    .btn{padding:10px 16px;border-radius:999px;background:var(--lime);color:#080c12;text-decoration:none;font-weight:600;font-size:.9rem}
+    .btn{padding:10px 16px;border-radius:999px;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:600;font-size:.9rem}
+    .btn:hover{background:var(--accent-hi)}
     .btn-line{padding:10px 16px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:.9rem}
-    .btn-line:hover{border-color:var(--lime);color:var(--lime)}
+    .btn-line:hover{border-color:var(--accent);color:var(--accent-hi)}
     table{width:100%;border-collapse:collapse;background:var(--bg2);border:1px solid var(--line);font-size:.9rem}
     th,td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
     th{color:var(--muted);font-weight:500;font-size:.76rem;text-transform:uppercase;letter-spacing:.04em}
-    .method{color:var(--lime);font-family:ui-monospace,monospace;font-weight:600}
+    .method{color:var(--accent);font-family:ui-monospace,monospace;font-weight:600}
     .path{font-family:ui-monospace,monospace;color:var(--ink);text-decoration:none}
-    .path:hover{color:var(--lime)}
+    .path:hover{color:var(--accent-hi)}
     pre{background:var(--bg2);border:1px solid var(--line);padding:16px;overflow:auto;font-size:.82rem;color:var(--ink2)}
     footer{margin-top:32px;color:var(--muted);font-size:.84rem;border-top:1px solid var(--line);padding-top:16px}
-    footer a{color:var(--lime);text-decoration:none}
+    footer a{color:var(--accent);text-decoration:none}
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>WhosInOrbit Global Space Compendium API <span style="color:var(--lime);font-size:1.1rem">v2.0</span></h1>
-    <p class="lead">Open-source, zero-key global space intelligence API &amp; remote MCP server built on the standard Web Fetch API. Unifies consensus crew tracking, orbital look angles, CelesTrak satellite groups (weather, military, GNSS, recent launches), NOAA solar weather &amp; alerts, NASA/JPL asteroids &amp; meteor fireballs, 41 space/weather/defense agencies, 18 meteorological fleets, 40 aerospace companies &amp; deep-space missions.</p>
+    <div class="brand">
+      <svg viewBox="0 0 256 256" width="40" height="40" aria-hidden="true">
+        <rect width="256" height="256" rx="52" fill="#0b1526" stroke="#1e2f4a" stroke-width="6"/>
+        <path d="M 14 212 Q 128 140 242 212" fill="none" stroke="#38bdf8" stroke-width="12" stroke-linecap="round"/>
+        <path d="M 52 198 C 82 146 122 108 168 86" fill="none" stroke="#7dd3fc" stroke-width="10" stroke-linecap="round"/>
+        <path d="M 114 40 Q 115.8 54.2 130 56 Q 115.8 57.8 114 72 Q 112.2 57.8 98 56 Q 112.2 54.2 114 40 Z" fill="#f2f6fc"/>
+        <g transform="translate(174 82) rotate(48)">
+          <path d="M 0 -8 L -28 24 L -10 20 L 0 14 L 10 20 L 28 24 Z" fill="#38bdf8"/>
+          <path d="M 0 -32 C 11 -16 12 8 9 24 L -9 24 C -12 8 -11 -16 0 -32 Z" fill="#f2f6fc"/>
+          <path d="M -4.5 -10 Q 0 -15 4.5 -10 L 3.5 -4 L -3.5 -4 Z" fill="#050a14"/>
+        </g>
+      </svg>
+      <h1>WhosInOrbit Global Space Compendium API <span style="color:var(--accent);font-size:1.1rem">v2.1.0</span></h1>
+    </div>
+    <p class="lead">Open-source, zero-key global space intelligence API &amp; remote MCP server built on the standard Web Fetch API. Unifies consensus crew tracking, live NASA DSN dish telemetry, JPL Horizons ephemeris for 8 planets &amp; 16 probes, J2000 star catalog, CelesTrak satellite groups, NOAA solar weather &amp; alerts, NASA/JPL asteroids &amp; meteor fireballs, 41 agencies, 18 meteorological fleets, and 40 aerospace companies.</p>
     <div class="row">
       <a class="btn" href="/v1/compendium">Compendium Index</a>
       <a class="btn-line" href="/v1/snapshot">Live /v1/snapshot</a>
+      <a class="btn-line" href="/v1/dsn">Live DSN</a>
+      <a class="btn-line" href="/v1/ephemeris">JPL Ephemeris</a>
       <a class="btn-line" href="/mcp">MCP Manifest</a>
       <a class="btn-line" href="/openapi.json">OpenAPI 3.1</a>
       <a class="btn-line" href="/v1/llms.txt">llms.txt</a>
@@ -149,7 +173,7 @@ export function renderDocsHtml(origin) {
         ${endpoints.map(([m, p, d]) => `<tr><td class="method">${m}</td><td><a class="path" href="${p.includes(":") || p.includes("?") ? "#" : p}">${p}</a></td><td>${d}</td></tr>`).join("")}
       </tbody>
     </table>
-    <h2 style="margin-top:28px;font-weight:400">Connect via MCP (AI Assistants)</h2>
+    <h2 style="margin-top:28px;font-weight:400">Connect via MCP (AI Assistants — 11 Tools)</h2>
     <pre>curl -X POST ${origin}/mcp -H "Content-Type: application/json" \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 

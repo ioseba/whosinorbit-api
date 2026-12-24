@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="./assets/banner.svg" alt="WhosInOrbit Global Space Compendium API v2.0" width="100%" />
+  <img src="./assets/banner.svg" alt="WhosInOrbit Global Space Compendium API v2.1.0" width="100%" />
 
   <p>
     <a href="https://api.whosinorbit.com/docs"><img src="https://api.whosinorbit.com/v1/badge.svg" alt="Live humans in space" /></a>
-    <img src="https://img.shields.io/badge/version-2.0.0-d4ff47?style=flat-square&labelColor=080c12" alt="Version 2.0.0" />
-    <img src="https://img.shields.io/badge/MCP-Remote_%2B_Stdio-58a6ff?style=flat-square&labelColor=080c12" alt="MCP Ready" />
-    <img src="https://img.shields.io/badge/OpenAPI-3.1.0-3fb950?style=flat-square&labelColor=080c12" alt="OpenAPI 3.1" />
-    <img src="https://img.shields.io/badge/license-MIT-8899ae?style=flat-square&labelColor=080c12" alt="MIT License" />
-    <img src="https://img.shields.io/badge/API_key-none_required-d4ff47?style=flat-square&labelColor=080c12" alt="Zero API Key" />
+    <img src="https://img.shields.io/badge/version-2.1.0-38bdf8?style=flat-square&labelColor=050a14" alt="Version 2.1.0" />
+    <img src="https://img.shields.io/badge/MCP-11_Tools-6366f1?style=flat-square&labelColor=050a14" alt="MCP Ready" />
+    <img src="https://img.shields.io/badge/OpenAPI-3.1.0-7dd3fc?style=flat-square&labelColor=050a14" alt="OpenAPI 3.1" />
+    <img src="https://img.shields.io/badge/license-MIT-8899ae?style=flat-square&labelColor=050a14" alt="MIT License" />
+    <img src="https://img.shields.io/badge/API_key-none_required-38bdf8?style=flat-square&labelColor=050a14" alt="Zero API Key" />
   </p>
 
   <p>
@@ -22,16 +22,17 @@
 
 ---
 
-**WhosInOrbit Open Space API (`v2.0.0`)** is a zero-API-key, open-source **Global Space Compendium & Remote MCP Server** built on the standard Web Fetch API.
+**WhosInOrbit Open Space API (`v2.1.0`)** is a zero-API-key, open-source **Global Space Compendium & Remote MCP Server** built on the standard Web Fetch API.
 
 Existing space APIs are fragmented, rate-limited, or stale (some still list astronauts who returned months ago alongside test dummies like Starman). This repository unifies live community telemetry, NOAA solar alerts, NASA/JPL planetary defense feeds, CelesTrak orbital catalogs, and curated global reference directories behind **one consistent, consensus-verified API and Model Context Protocol (MCP) server**.
 
 ---
 
-## Why `v2.0.0` Stands Out
+## Why `v2.1.0` Stands Out
 
 - **Multi-Source Consensus Crew Tracking** — Reconciles live astronaut feeds, excludes non-human entries, isolates stale backup-only discrepancies into `/v1/diff`, and computes per-crew confidence scores.
-- **Remote HTTP & Local Stdio MCP Server (`/mcp`)** — Plug directly into Claude, Cursor, Codex, or Antigravity with **9 live space tools** and zero installation.
+- **Remote HTTP & Local Stdio MCP Server (`/mcp`)** — Plug directly into Claude, Cursor, Codex, or Antigravity with **11 live space tools** and zero installation.
+- **Live NASA DSN, JPL Horizons & J2000 Star Catalog** — Active Deep Space Network antenna links (`/v1/dsn`), live heliocentric ephemeris for 8 planets & 16 deep-space probes (`/v1/ephemeris`), and J2000 bright stars + constellations (`/v1/stars`).
 - **Live Space Safety, Weather & Meteor Fireballs** — NOAA SWPC Kp index, solar wind, official **R/S/G storm scales**, latest GOES X-ray solar flare, active alerts (`/v1/alerts`), NASA/JPL asteroid close approaches (`/v1/neo`), and global bolide detections (`/v1/fireballs`).
 - **Live Orbital Catalog Slices (`/v1/catalog/satellites`)** — Real-time CelesTrak GP groups (`stations`, `weather`, `military`, `gps-ops`, `galileo`, `beidou`, `glonass`, `geo`, `starlink`, `last-30-days`, `visual`) with computed approximate altitude and orbital period.
 - **Global Space Compendium Reference Data** — **41** space/weather/defense agencies, **18** national meteorological & Earth observation satellite programs, **12** public SSA/planetary-defense networks + **12** unclassified security satellite families, **40** aerospace companies & suppliers, **14** spaceports, **14** deep-space missions, and **9** eclipses (2026–2030).
@@ -53,7 +54,7 @@ Existing space APIs are fragmented, rate-limited, or stale (some still list astr
 | :--- | :--- | :--- |
 | **Meta & AI** | `GET /v1/compendium` | Meta index of all live feeds, curated totals, and MCP links |
 | | `GET /v1/snapshot` | One-call unified snapshot (crew, ISS, solar system, weather, NEOs, fireballs, launches) |
-| | `POST /mcp` | Remote Model Context Protocol (JSON-RPC 2.0) server with 9 tools |
+| | `POST /mcp` | Remote Model Context Protocol (JSON-RPC 2.0) server with 11 tools |
 | | `GET /v1/llms.txt` | AI-agent ready live Markdown summary |
 | | `GET /v1/badge.svg` | Embeddable dark-mode live status badge |
 | **Humans** | `GET /v1/humans` | Consensus-verified humans in space (`?station=`, `?country=`) |
@@ -64,6 +65,9 @@ Existing space APIs are fragmented, rate-limited, or stale (some still list astr
 | | `GET /v1/telemetry/:norad` | Live satellite position, altitude, velocity & footprint |
 | | `GET /v1/gp/:norad` | Live CelesTrak GP orbital elements |
 | | `GET /v1/catalog/satellites?group=` | Live CelesTrak groups (`weather`, `military`, `stations`, `gps-ops`, `galileo`, `last-30-days`, …) |
+| **Deep Space & 3D** | `GET /v1/dsn` | Live NASA Deep Space Network dish telemetry & active radio links |
+| | `GET /v1/ephemeris` | Live JPL Horizons ephemeris for 8 planets & 16 deep-space probes |
+| | `GET /v1/stars` | Bright J2000 star catalog & constellation polyline pairs |
 | **Safety & Weather** | `GET /v1/weather` | NOAA SWPC Kp, solar wind, R/S/G scales, latest solar flare & alert count |
 | | `GET /v1/alerts` | Live NOAA SWPC geomagnetic, radiation & radio blackout bulletins |
 | | `GET /v1/neo` | NASA/JPL CNEOS upcoming asteroid close approaches |
