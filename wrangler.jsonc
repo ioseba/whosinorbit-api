@@ -11,7 +11,7 @@
   },
   "vars": {
     "API_NAME": "WhosInOrbit Open Space API",
-    "API_VERSION": "1.0.0",
+    "API_VERSION": "2.1.0",
     "CREW_TTL_SECONDS": "900",
     "TELEMETRY_TTL_SECONDS": "15",
     "WEATHER_TTL_SECONDS": "600",
