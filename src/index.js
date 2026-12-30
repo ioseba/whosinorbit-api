@@ -267,6 +267,13 @@ export default {
     const launchTtl = Number(env.LAUNCHES_TTL_SECONDS || 1200);
 
     try {
+      if (path === "/.well-known/openai-apps-challenge") {
+        const token = String(env.OPENAI_APPS_CHALLENGE || "el3qWj08TpO6hL_puK0sK6D-43MV89rc2K-8VMurWhY").trim();
+        return new Response(token, {
+          headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", ...CORS_HEADERS }
+        });
+      }
+
       // Remote MCP Server (GET returns manifest, POST handles JSON-RPC 2.0)
       if (path === "/mcp") {
         if (request.method === "GET") {
