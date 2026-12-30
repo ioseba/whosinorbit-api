@@ -191,7 +191,7 @@ node mcp/server.mjs</pre>
     <h2 style="margin-top:28px;font-weight:400">Live Preview: /v1/compendium</h2>
     <pre id="preview">curl ${origin}/v1/compendium</pre>
     <footer>
-      <a href="https://whosinorbit.com">WhosInOrbit</a> · <a href="https://whosinorbit.com/astronauts">People in Space</a> · <a href="https://whosinorbit.com/iss">ISS Live</a> · <a href="https://whosinorbit.com/observatorio">Observatory</a> · <a href="https://whosinorbit.com/economy">Space Economy</a> · <a href="https://whosinorbit.com/briefing">Daily Briefing</a><br>
+      <a href="https://whosinorbit.com">WhosInOrbit</a> · <a href="https://whosinorbit.com/astronauts">People in Space</a> · <a href="https://whosinorbit.com/iss">ISS Live</a> · <a href="https://whosinorbit.com/observatorio">Observatory</a> · <a href="https://whosinorbit.com/economy">Space Economy</a> · <a href="https://whosinorbit.com/briefing">Daily Briefing</a> · <a href="https://glama.ai/mcp/connectors/com.whosinorbit/space-intelligence">Glama Connector</a> · <a href="https://glama.ai/mcp/servers/ioseba/whosinorbit-api">Glama Server</a><br>
       MIT License · Open inspirations credited in <code>INSPIRATIONS.md</code>. Powered by public open data from <a href="https://github.com/corquaid/international-space-station-APIs">Corquaid</a>, <a href="https://thespacedevs.com/">The Space Devs</a>, <a href="https://celestrak.org/">CelesTrak</a>, <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>, <a href="https://ssd-api.jpl.nasa.gov/">NASA/JPL CNEOS</a>, and <a href="https://wheretheiss.at/">WhereTheISS.at</a>.
     </footer>
   </div>

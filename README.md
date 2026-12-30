@@ -116,7 +116,7 @@ curl -X POST https://api.whosinorbit.com/mcp \
 ### Agent Directories, Glama, Skills & Manus
 
 - **Official MCP Registry manifest:** [`server.json`](./server.json) (`com.whosinorbit/space-intelligence`, `streamable-http` remote at `https://api.whosinorbit.com/mcp`)
-- **Glama MCP Listing:** browse the server's 11 tools, check its quality score, and test it online using [MCP Inspector](https://glama.ai/mcp/inspector) on the [WhosInOrbit Glama MCP page](https://glama.ai/mcp/servers/ioseba/whosinorbit-api).
+- **Glama MCP Listing:** browse the server's 11 tools, check its quality score, and test it online using [MCP Inspector](https://glama.ai/mcp/inspector) on the [WhosInOrbit Glama MCP page](https://glama.ai/mcp/servers/ioseba/whosinorbit-api) or the [Glama Remote Connector](https://glama.ai/mcp/connectors/com.whosinorbit/space-intelligence).
 - **skills.sh agent skill:** `npx skills add ioseba/whosinorbit-api` ([listing](https://www.skills.sh/ioseba/whosinorbit-api) · [`skills/whosinorbit/SKILL.md`](./skills/whosinorbit/SKILL.md))
 - **Manus custom MCP:** `Settings → Integrations → Custom MCP Servers` → add `https://api.whosinorbit.com/mcp` (no auth required)
 
