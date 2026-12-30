@@ -99,7 +99,7 @@ export function renderDocsHtml(origin) {
     ["GET", "/v1/agencies", "41 global space, meteorological & defense agencies (?country=, ?type=, ?region=)."],
     ["GET", "/v1/weather-services", "18 national/regional meteorological & Earth Observation satellite programs (?country=, ?orbit=)."],
     ["GET", "/v1/defense", "Public Space Situational Awareness, planetary defense & unclassified security satellite families."],
-    ["GET", "/v1/companies", "40 aerospace launch, satellite, propulsion, EO, ground & servicing companies (?country=, ?sector=)."],
+    ["GET", "/v1/companies", "51 aerospace launch, satellite, propulsion, EO, ground & servicing companies (?country=, ?sector=)."],
     ["GET", "/v1/spaceports", "14 major global spaceports (?country=US) with coordinates, inclinations & rockets."],
     ["GET", "/v1/machines", "Curated flagship stations, telescopes, constellations & probes (?category=telescope)."],
     ["GET", "/v1/missions/deep-space", "Active & en-route deep-space, planetary & solar missions (?status=, ?target=)."],
@@ -159,7 +159,7 @@ export function renderDocsHtml(origin) {
       </svg>
       <h1>WhosInOrbit Global Space Compendium API <span style="color:var(--accent);font-size:1.1rem">v2.1.0</span></h1>
     </div>
-    <p class="lead">Open-source, zero-key global space intelligence API &amp; remote MCP server built on the standard Web Fetch API. Unifies consensus crew tracking, live NASA DSN dish telemetry, JPL Horizons ephemeris for 8 planets &amp; 16 probes, J2000 star catalog, CelesTrak satellite groups, NOAA solar weather &amp; alerts, NASA/JPL asteroids &amp; meteor fireballs, 41 agencies, 18 meteorological fleets, and 40 aerospace companies.</p>
+    <p class="lead">Open-source, zero-key global space intelligence API &amp; remote MCP server built on the standard Web Fetch API. Unifies consensus crew tracking, live NASA DSN dish telemetry, JPL Horizons ephemeris for 8 planets &amp; 16 probes, J2000 star catalog, CelesTrak satellite groups, NOAA solar weather &amp; alerts, NASA/JPL asteroids &amp; meteor fireballs, 41 agencies, 18 meteorological fleets, and 51 aerospace companies.</p>
     <div class="row">
       <a class="btn" href="https://whosinorbit.com">WhosInOrbit Live Web</a>
       <a class="btn-line" href="/v1/compendium">Compendium Index</a>

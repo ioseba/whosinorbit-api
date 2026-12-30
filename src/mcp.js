@@ -83,7 +83,7 @@ export const MCP_TOOLS = [
     name: "search_space_agencies_and_companies",
     title: "Search Space Agencies & Companies",
     annotations: RO_ANNOTATIONS,
-    description: "Search 41 global space/weather/defense agencies and 40 aerospace companies & supply-chain providers.",
+    description: "Search 41 global space/weather/defense agencies and 51 aerospace companies & supply-chain providers.",
     inputSchema: {
       type: "object",
       properties: {

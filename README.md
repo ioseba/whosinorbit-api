@@ -39,7 +39,7 @@ Existing space APIs are fragmented, rate-limited, or stale (some still list astr
 - **Live NASA DSN, JPL Horizons & J2000 Star Catalog** — Active Deep Space Network antenna links (`/v1/dsn`), live heliocentric ephemeris for 8 planets & 16 deep-space probes (`/v1/ephemeris`), and J2000 bright stars + constellations (`/v1/stars`).
 - **Live Space Safety, Weather & Meteor Fireballs** — NOAA SWPC Kp index, solar wind, official **R/S/G storm scales**, latest GOES X-ray solar flare, active alerts (`/v1/alerts`), NASA/JPL asteroid close approaches (`/v1/neo`), and global bolide detections (`/v1/fireballs`).
 - **Live Orbital Catalog Slices (`/v1/catalog/satellites`)** — Real-time CelesTrak GP groups (`stations`, `weather`, `military`, `gps-ops`, `galileo`, `beidou`, `glonass`, `geo`, `starlink`, `last-30-days`, `visual`) with computed approximate altitude and orbital period.
-- **Global Space Compendium Reference Data** — **41** space/weather/defense agencies, **18** national meteorological & Earth observation satellite programs, **12** public SSA/planetary-defense networks + **12** unclassified security satellite families, **40** aerospace companies & suppliers, **14** spaceports, **14** deep-space missions, and **9** eclipses (2026–2030).
+- **Global Space Compendium Reference Data** — **41** space/weather/defense agencies, **18** national meteorological & Earth observation satellite programs, **12** public SSA/planetary-defense networks + **12** unclassified security satellite families, **51** aerospace companies & suppliers, **14** spaceports, **14** deep-space missions, and **9** eclipses (2026–2030).
 - **Zero-Key & Edge Cached** — Allowlisted photo proxy (`/v1/photo`) eliminates Wikimedia HTTP 429 errors, plus embeddable SVG badge (`/v1/badge.svg`) and live AI summary (`/v1/llms.txt`).
 
 ---
@@ -79,7 +79,7 @@ Existing space APIs are fragmented, rate-limited, or stale (some still list astr
 | **Global Compendium** | `GET /v1/agencies` | 41 space, meteorological & defense agencies (`?country=`, `?type=`, `?region=`) |
 | | `GET /v1/weather-services` | 18 national/regional weather & Earth Observation fleets (`?country=`, `?orbit=`) |
 | | `GET /v1/defense` | Public SSA, planetary defense & unclassified security satellite families |
-| | `GET /v1/companies` | 40 aerospace companies & supply-chain providers (`?country=`, `?sector=`) |
+| | `GET /v1/companies` | 51 aerospace companies & supply-chain providers (`?country=`, `?sector=`) |
 | | `GET /v1/launches` | Upcoming global orbital rocket launches |
 | | `GET /v1/spaceports` | 14 major global spaceports (`?country=`) |
 | | `GET /v1/machines` | Flagship stations, telescopes, constellations & probes (`?category=`) |
