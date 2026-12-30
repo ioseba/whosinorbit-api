@@ -113,10 +113,11 @@ curl -X POST https://api.whosinorbit.com/mcp \
 }
 ```
 
-### Agent Directories, Skills & Manus
+### Agent Directories, Glama, Skills & Manus
 
 - **Official MCP Registry manifest:** [`server.json`](./server.json) (`com.whosinorbit/space-intelligence`, `streamable-http` remote at `https://api.whosinorbit.com/mcp`)
-- **skills.sh agent skill:** `npx skills add ioseba/whosinorbit-api` ([`skills/whosinorbit/SKILL.md`](./skills/whosinorbit/SKILL.md))
+- **Glama MCP Listing:** browse the server's 11 tools, check its quality score, and test it online using [MCP Inspector](https://glama.ai/mcp/inspector) on the [WhosInOrbit Glama MCP page](https://glama.ai/mcp/servers/ioseba/whosinorbit-api).
+- **skills.sh agent skill:** `npx skills add ioseba/whosinorbit-api` ([listing](https://www.skills.sh/ioseba/whosinorbit-api) · [`skills/whosinorbit/SKILL.md`](./skills/whosinorbit/SKILL.md))
 - **Manus custom MCP:** `Settings → Integrations → Custom MCP Servers` → add `https://api.whosinorbit.com/mcp` (no auth required)
 
 Available MCP tools: `get_humans_in_space`, `get_space_snapshot`, `get_space_weather_and_alerts`, `get_fireballs_and_neos`, `get_satellite_look_angles`, `get_satellite_catalog_group`, `search_space_agencies_and_companies`, `get_weather_and_defense_programs`, `get_deep_space_missions`.
