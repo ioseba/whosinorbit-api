@@ -11,6 +11,10 @@
   </p>
 
   <p>
+    <a href="https://whosinorbit.com"><strong>Live Web Platform</strong></a> ·
+    <a href="https://whosinorbit.com/astronauts"><strong>People in Space</strong></a> ·
+    <a href="https://whosinorbit.com/observatorio"><strong>Observatory</strong></a> ·
+    <a href="https://whosinorbit.com/economy"><strong>Space Economy</strong></a> ·
     <a href="https://api.whosinorbit.com/docs"><strong>Interactive Docs</strong></a> ·
     <a href="https://api.whosinorbit.com/v1/compendium"><strong>Compendium Index</strong></a> ·
     <a href="https://api.whosinorbit.com/v1/snapshot"><strong>Live Snapshot</strong></a> ·
@@ -22,7 +26,7 @@
 
 ---
 
-**WhosInOrbit Open Space API (`v2.1.0`)** is a zero-API-key, open-source **Global Space Compendium & Remote MCP Server** built on the standard Web Fetch API.
+**WhosInOrbit Open Space API (`v2.1.0`)** is the zero-API-key, open-source **Global Space Compendium & Remote MCP Server** powering [WhosInOrbit](https://whosinorbit.com) — built on the standard Web Fetch API.
 
 Existing space APIs are fragmented, rate-limited, or stale (some still list astronauts who returned months ago alongside test dummies like Starman). This repository unifies live community telemetry, NOAA solar alerts, NASA/JPL planetary defense feeds, CelesTrak orbital catalogs, and curated global reference directories behind **one consistent, consensus-verified API and Model Context Protocol (MCP) server**.
 
@@ -108,6 +112,12 @@ curl -X POST https://api.whosinorbit.com/mcp \
   }
 }
 ```
+
+### Agent Directories, Skills & Manus
+
+- **Official MCP Registry manifest:** [`server.json`](./server.json) (`com.whosinorbit/space-intelligence`, `streamable-http` remote at `https://api.whosinorbit.com/mcp`)
+- **skills.sh agent skill:** `npx skills add ioseba/whosinorbit-api` ([`skills/whosinorbit/SKILL.md`](./skills/whosinorbit/SKILL.md))
+- **Manus custom MCP:** `Settings → Integrations → Custom MCP Servers` → add `https://api.whosinorbit.com/mcp` (no auth required)
 
 Available MCP tools: `get_humans_in_space`, `get_space_snapshot`, `get_space_weather_and_alerts`, `get_fireballs_and_neos`, `get_satellite_look_angles`, `get_satellite_catalog_group`, `search_space_agencies_and_companies`, `get_weather_and_defense_programs`, `get_deep_space_missions`.
 

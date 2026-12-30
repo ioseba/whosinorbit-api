@@ -25,6 +25,7 @@ export function renderLlmsTxt(origin, snapshot) {
   const fb = snapshot?.recentFireballs?.events?.[0];
   const t = snapshot?.compendiumTotals;
   return `# WhosInOrbit Global Space Compendium API (v2.1.0)
+Web Platform: https://whosinorbit.com (Live Crew: https://whosinorbit.com/astronauts | ISS: https://whosinorbit.com/iss | Observatory: https://whosinorbit.com/observatorio | Space Economy: https://whosinorbit.com/economy | Daily Briefing: https://whosinorbit.com/briefing)
 Base URL: ${origin}
 Remote MCP Server: ${origin}/mcp (HTTP JSON-RPC 2.0, 11 tools)
 OpenAPI 3.1: ${origin}/openapi.json
@@ -116,7 +117,9 @@ export function renderDocsHtml(origin) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#050a14">
-  <title>WhosInOrbit Global Space Compendium API v2.1.0 — Docs</title>
+  <title>WhosInOrbit Open Space API v2.1.0 — Docs</title>
+  <meta name="description" content="Open-source zero-key global space API and remote MCP server powering WhosInOrbit (whosinorbit.com): live astronauts, ISS, NASA DSN, JPL Horizons, NOAA Kp, and CelesTrak.">
+  <link rel="canonical" href="${origin}/docs">
   <style>
     :root{--bg:#050a14;--bg2:#0b1526;--ink:#f2f6fc;--ink2:#c5d4e8;--muted:#8899ae;--line:#1e2f4a;--accent:#38bdf8;--accent-hi:#7dd3fc;--accent-ink:#050a14;--indigo:#6366f1}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif;line-height:1.5}
@@ -158,7 +161,8 @@ export function renderDocsHtml(origin) {
     </div>
     <p class="lead">Open-source, zero-key global space intelligence API &amp; remote MCP server built on the standard Web Fetch API. Unifies consensus crew tracking, live NASA DSN dish telemetry, JPL Horizons ephemeris for 8 planets &amp; 16 probes, J2000 star catalog, CelesTrak satellite groups, NOAA solar weather &amp; alerts, NASA/JPL asteroids &amp; meteor fireballs, 41 agencies, 18 meteorological fleets, and 40 aerospace companies.</p>
     <div class="row">
-      <a class="btn" href="/v1/compendium">Compendium Index</a>
+      <a class="btn" href="https://whosinorbit.com">WhosInOrbit Live Web</a>
+      <a class="btn-line" href="/v1/compendium">Compendium Index</a>
       <a class="btn-line" href="/v1/snapshot">Live /v1/snapshot</a>
       <a class="btn-line" href="/v1/dsn">Live DSN</a>
       <a class="btn-line" href="/v1/ephemeris">JPL Ephemeris</a>
@@ -173,15 +177,21 @@ export function renderDocsHtml(origin) {
         ${endpoints.map(([m, p, d]) => `<tr><td class="method">${m}</td><td><a class="path" href="${p.includes(":") || p.includes("?") ? "#" : p}">${p}</a></td><td>${d}</td></tr>`).join("")}
       </tbody>
     </table>
-    <h2 style="margin-top:28px;font-weight:400">Connect via MCP (AI Assistants — 11 Tools)</h2>
-    <pre>curl -X POST ${origin}/mcp -H "Content-Type: application/json" \\
+    <h2 style="margin-top:28px;font-weight:400">Connect via MCP, Agent Skills &amp; Directories (11 Tools)</h2>
+    <pre># Streamable HTTP MCP (Claude, ChatGPT, Cursor, Codex, Antigravity, Manus):
+# Manus: Settings > Integrations > Custom MCP Servers > ${origin}/mcp
+curl -X POST ${origin}/mcp -H "Content-Type: application/json" \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+
+# Install agent skill via skills.sh:
+npx skills add ioseba/whosinorbit-api
 
 # Or run the zero-dep local stdio bridge from the repo:
 node mcp/server.mjs</pre>
     <h2 style="margin-top:28px;font-weight:400">Live Preview: /v1/compendium</h2>
     <pre id="preview">curl ${origin}/v1/compendium</pre>
     <footer>
+      <a href="https://whosinorbit.com">WhosInOrbit</a> · <a href="https://whosinorbit.com/astronauts">People in Space</a> · <a href="https://whosinorbit.com/iss">ISS Live</a> · <a href="https://whosinorbit.com/observatorio">Observatory</a> · <a href="https://whosinorbit.com/economy">Space Economy</a> · <a href="https://whosinorbit.com/briefing">Daily Briefing</a><br>
       MIT License · Open inspirations credited in <code>INSPIRATIONS.md</code>. Powered by public open data from <a href="https://github.com/corquaid/international-space-station-APIs">Corquaid</a>, <a href="https://thespacedevs.com/">The Space Devs</a>, <a href="https://celestrak.org/">CelesTrak</a>, <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>, <a href="https://ssd-api.jpl.nasa.gov/">NASA/JPL CNEOS</a>, and <a href="https://wheretheiss.at/">WhereTheISS.at</a>.
     </footer>
   </div>
