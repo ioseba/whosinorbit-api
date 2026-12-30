@@ -130,7 +130,7 @@ export const MCP_TOOLS = [
     description: "Get live heliocentric 3D J2000 positions (AU & km), Earth distance, one-way light time, and speed from NASA/JPL Horizons for all 8 planets and 16 active/interstellar probes (Voyager 1/2, New Horizons, Juno, Europa Clipper, JWST, etc.).",
     inputSchema: { type: "object", properties: {} }
   }
-];
+].map((t) => ({ ...t, annotations: { title: t.title, ...t.annotations } }));
 
 function rpcOk(id, result) {
   return { jsonrpc: "2.0", id: id ?? null, result };
