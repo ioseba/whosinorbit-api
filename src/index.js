@@ -373,6 +373,15 @@ export default {
         return jsonResponse(reply, 200, 0, "BYPASS");
       }
 
+      if (path === "/favicon.ico") {
+        return Response.redirect("https://whosinorbit.com/favicon.ico", 301);
+      }
+      if (path === "/sitemap.xml") {
+        return Response.redirect("https://whosinorbit.com/sitemap.xml", 301);
+      }
+      if (path === "/robots.txt") {
+        return new Response("User-agent: *\nAllow: /\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400", ...CORS_HEADERS } });
+      }
       if (path === "/" || path === "/docs") {
         return new Response(renderDocsHtml(origin), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300", ...CORS_HEADERS } });
       }
