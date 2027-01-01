@@ -80,18 +80,21 @@ async function cachedJson(request, ctx, cachePath, ttlSeconds, builder) {
   }
   try {
     const data = await builder();
-    const res = jsonResponse(data, 200, ttlSeconds, "MISS");
-    res.headers.set("Cache-Control", `public, max-age=${ttlSeconds}, stale-while-revalidate=3600, stale-if-error=86400`);
-    const staleRes = new Response(res.clone().body, {
+    const bodyText = JSON.stringify(data, null, 2);
+    const makeRes = (maxAge, state, extra = {}) => new Response(bodyText, {
       status: 200,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "public, max-age=86400",
-        "X-Edge-Cache": "STALE",
-        ...CORS_HEADERS
+        "Cache-Control": maxAge,
+        "X-Edge-Cache": state,
+        ...CORS_HEADERS,
+        ...extra
       }
     });
-    ctx.waitUntil(Promise.all([cache.put(key, res.clone()), cache.put(staleKey, staleRes)]));
+    const res = makeRes(`public, max-age=${ttlSeconds}, stale-while-revalidate=3600, stale-if-error=86400`, "MISS");
+    const cacheRes = makeRes(`public, max-age=${ttlSeconds}, stale-while-revalidate=3600, stale-if-error=86400`, "HIT");
+    const staleRes = makeRes("public, max-age=86400", "STALE");
+    ctx.waitUntil(Promise.all([cache.put(key, cacheRes), cache.put(staleKey, staleRes)]).catch(() => {}));
     return res;
   } catch (err) {
     const staleHit = await cache.match(staleKey).catch(() => null);
@@ -101,7 +104,7 @@ async function cachedJson(request, ctx, cachePath, ttlSeconds, builder) {
       h.set("Cache-Control", "public, max-age=15, stale-while-revalidate=300");
       return new Response(staleHit.body, { status: 200, headers: h });
     }
-    throw err;
+    return jsonResponse({ error: "Upstream temporarily unavailable", message: String(err?.message || err) }, 503, 15, "ERROR");
   }
 }
 
