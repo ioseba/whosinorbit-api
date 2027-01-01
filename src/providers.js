@@ -108,7 +108,7 @@ export async function fetchWikipediaSummary(wikiUrl) {
 
 export async function fetchSatelliteTelemetry(noradId = "25544") {
   const safeId = String(noradId).replace(/[^0-9]/g, "") || "25544";
-  const d = await fetchJsonSafe(`https://api.wheretheiss.at/v1/satellites/${safeId}`, 5000);
+  const d = await fetchJsonSafe(`https://api.wheretheiss.at/v1/satellites/${safeId}`, 3200);
   return {
     noradId: safeId,
     name: d.name || `NORAD ${safeId}`,
@@ -125,7 +125,7 @@ export async function fetchSatelliteTelemetry(noradId = "25544") {
 
 export async function fetchCelesTrakGp(noradId = "25544") {
   const safeId = String(noradId).replace(/[^0-9]/g, "") || "25544";
-  const rows = await fetchJsonSafe(`https://celestrak.org/NORAD/elements/gp.php?CATNR=${safeId}&FORMAT=json`, 6500);
+  const rows = await fetchJsonSafe(`https://celestrak.org/NORAD/elements/gp.php?CATNR=${safeId}&FORMAT=json`, 4200);
   const gp = Array.isArray(rows) ? rows[0] : rows;
   if (!gp) throw new Error("GP record not found");
   return {
@@ -155,7 +155,7 @@ function meanMotionToAltitudeKm(nRevPerDay) {
 export async function fetchCelesTrakGroup(group = "stations", limit = 25) {
   const safeGroup = String(group).toLowerCase().replace(/[^a-z0-9-]/g, "");
   const safeLimit = Math.min(Math.max(Number(limit) || 25, 1), 100);
-  const rows = await fetchJsonSafe(`https://celestrak.org/NORAD/elements/gp.php?GROUP=${safeGroup}&FORMAT=json`, 7000);
+  const rows = await fetchJsonSafe(`https://celestrak.org/NORAD/elements/gp.php?GROUP=${safeGroup}&FORMAT=json`, 4500);
   const list = Array.isArray(rows) ? rows : [];
   return {
     group: safeGroup,

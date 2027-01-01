@@ -71,16 +71,38 @@ async function cachedJson(request, ctx, cachePath, ttlSeconds, builder) {
   const url = new URL(request.url);
   const cache = caches.default;
   const key = new Request(`${url.origin}${cachePath}`, { method: "GET" });
+  const staleKey = new Request(`${url.origin}/__stale${cachePath}`, { method: "GET" });
   const hit = await cache.match(key);
   if (hit) {
     const h = new Headers(hit.headers);
     h.set("X-Edge-Cache", "HIT");
     return new Response(hit.body, { status: 200, headers: h });
   }
-  const data = await builder();
-  const res = jsonResponse(data, 200, ttlSeconds, "MISS");
-  ctx.waitUntil(cache.put(key, res.clone()));
-  return res;
+  try {
+    const data = await builder();
+    const res = jsonResponse(data, 200, ttlSeconds, "MISS");
+    res.headers.set("Cache-Control", `public, max-age=${ttlSeconds}, stale-while-revalidate=3600, stale-if-error=86400`);
+    const staleRes = new Response(res.clone().body, {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "public, max-age=86400",
+        "X-Edge-Cache": "STALE",
+        ...CORS_HEADERS
+      }
+    });
+    ctx.waitUntil(Promise.all([cache.put(key, res.clone()), cache.put(staleKey, staleRes)]));
+    return res;
+  } catch (err) {
+    const staleHit = await cache.match(staleKey).catch(() => null);
+    if (staleHit) {
+      const h = new Headers(staleHit.headers);
+      h.set("X-Edge-Cache", "STALE");
+      h.set("Cache-Control", "public, max-age=15, stale-while-revalidate=300");
+      return new Response(staleHit.body, { status: 200, headers: h });
+    }
+    throw err;
+  }
 }
 
 async function buildConsensusHumans(origin) {
@@ -261,12 +283,15 @@ export default {
     const origin = url.origin;
 
     const crewTtl = Number(env.CREW_TTL_SECONDS || 900);
-    const telTtl = Number(env.TELEMETRY_TTL_SECONDS || 15);
+    const telTtl = Math.max(30, Number(env.TELEMETRY_TTL_SECONDS || 30));
     const wxTtl = Number(env.WEATHER_TTL_SECONDS || 600);
     const neoTtl = Number(env.NEO_TTL_SECONDS || 3600);
     const launchTtl = Number(env.LAUNCHES_TTL_SECONDS || 1200);
 
     try {
+      if (path === "/favicon.ico") {
+        return Response.redirect("https://whosinorbit.com/favicon.ico", 301);
+      }
       if (path === "/.well-known/openai-apps-challenge") {
         const token = String(env.OPENAI_APPS_CHALLENGE || "el3qWj08TpO6hL_puK0sK6D-43MV89rc2K-8VMurWhY").trim();
         return new Response(token, {
@@ -476,7 +501,7 @@ export default {
       }
       if (path.startsWith("/v1/gp/")) {
         const norad = path.split("/").pop();
-        return cachedJson(request, ctx, `/__cache/v1/gp/${norad}`, 3600, () => fetchCelesTrakGp(norad));
+        return cachedJson(request, ctx, `/__cache/v1/gp/${norad}`, 21600, () => fetchCelesTrakGp(norad));
       }
       if (path === "/v1/dsn") return cachedJson(request, ctx, "/__cache/v1/dsn", 30, fetchDeepSpaceNetwork);
       if (path === "/v1/ephemeris") return cachedJson(request, ctx, "/__cache/v1/ephemeris", 21600, fetchSolarSystemEphemeris);
