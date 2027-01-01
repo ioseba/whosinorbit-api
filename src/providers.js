@@ -1,6 +1,14 @@
 // Modular zero-API-key upstream adapters with strict timeouts and graceful degradation.
 
-const UA = "WhosInOrbit-OpenAPI/2.0 (+https://github.com/ioseba/whosinorbit-api)";
+import { extractMissionKey, formatDurationCompact, parseIsoDurationSeconds } from "./consensus.js";
+
+const UA = "WhosInOrbit-OpenAPI/2.1 (+https://github.com/ioseba/whosinorbit-api)";
+
+const MONTHS = {
+  january: 1, jan: 1, february: 2, feb: 2, march: 3, mar: 3, april: 4, apr: 4,
+  may: 5, june: 6, jun: 6, july: 7, jul: 7, august: 8, aug: 8,
+  september: 9, sep: 9, sept: 9, october: 10, oct: 10, november: 11, nov: 11, december: 12, dec: 12
+};
 
 export async function fetchJsonSafe(url, timeoutMs = 6500) {
   const controller = new AbortController();
@@ -23,6 +31,8 @@ export async function fetchRosterCorquaid() {
     6500
   );
   const people = Array.isArray(data?.people) ? data.people : [];
+  const issExpedition = data?.iss_expedition ? `Expedition ${data.iss_expedition}` : "";
+  const issExpeditionUrl = data?.expedition_url || "";
   return {
     source: "corquaid",
     members: people.map((p) => {
@@ -30,6 +40,7 @@ export async function fetchRosterCorquaid() {
       if (p.twitter) social.push({ platform: "X", url: p.twitter });
       if (p.instagram) social.push({ platform: "Instagram", url: p.instagram });
       if (p.facebook) social.push({ platform: "Facebook", url: p.facebook });
+      const scClean = String(p.spacecraft || "").replace(/\s+Dragon$/i, "").trim();
       return {
         name: p.name,
         country: p.country || "",
@@ -39,8 +50,12 @@ export async function fetchRosterCorquaid() {
         station: p.iss ? "ISS" : p.spacecraft,
         isIss: Boolean(p.iss),
         spacecraft: p.spacecraft || "",
+        launchMission: scClean || p.spacecraft || "",
+        expedition: p.iss ? issExpedition : (p.spacecraft || ""),
+        expeditionUrl: p.iss ? issExpeditionUrl : "",
         launchedUtc: p.launched ? new Date(Number(p.launched) * 1000).toISOString() : null,
-        daysInSpace: Number.isFinite(Number(p.days_in_space)) ? Number(p.days_in_space) : null,
+        // corquaid reports prior cumulative days before the current flight (0 for first-timers)
+        priorCareerDays: Number.isFinite(Number(p.days_in_space)) ? Number(p.days_in_space) : null,
         wikiUrl: p.url || "",
         imageUrl: p.image || "",
         social
@@ -64,32 +79,222 @@ export async function fetchRosterOpenNotify() {
 
 export async function fetchRosterLl2() {
   const urls = [
-    "https://ll.thespacedevs.com/2.3.0/astronauts/?in_space=true&limit=25",
-    "https://lldev.thespacedevs.com/2.3.0/astronauts/?in_space=true&limit=25"
+    "https://ll.thespacedevs.com/2.3.0/astronauts/?in_space=true&limit=25&mode=detailed",
+    "https://lldev.thespacedevs.com/2.3.0/astronauts/?in_space=true&limit=25&mode=detailed"
   ];
   for (const url of urls) {
     try {
-      const data = await fetchJsonSafe(url, 6500);
+      const data = await fetchJsonSafe(url, 8000);
       const list = Array.isArray(data?.results) ? data.results : [];
       if (!list.length) continue;
       return {
         source: "launch-library-2",
-        members: list.map((a) => ({
-          name: a.name,
-          country: a?.nationality?.[0]?.name || "",
-          countryCode: (a?.nationality?.[0]?.alpha_2_code || "INT").toUpperCase(),
-          agency: a?.agency?.abbrev || a?.agency?.name || "",
-          role: a?.type?.name || "Astronaut",
-          station: "",
-          spacecraft: "",
-          launchedUtc: a?.last_flight || null,
-          wikiUrl: a?.wiki || "",
-          imageUrl: a?.image?.thumbnail_url || a?.image?.image_url || ""
-        }))
+        members: list.map((a) => {
+          const sortedFlights = Array.isArray(a?.flights)
+            ? [...a.flights].filter((f) => f?.net).sort((x, y) => Date.parse(y.net) - Date.parse(x.net))
+            : [];
+          const latestFlight = sortedFlights[0] || null;
+          const flightParts = String(latestFlight?.name || "").split("|").map((s) => s.trim());
+          const launchVehicle = flightParts.length >= 2 ? flightParts[0] : "";
+          const launchMission = flightParts.length >= 2 ? flightParts.slice(1).join(" | ") : (flightParts[0] || "");
+          const landings = Array.isArray(a?.landings) ? a.landings : [];
+          const activeLanding = landings.find((l) => !l?.mission_end) || landings[0] || null;
+          const returnSpacecraft = activeLanding?.spacecraft?.name || "";
+          const destination = activeLanding?.destination || "";
+          const careerSeconds = parseIsoDurationSeconds(a?.time_in_space);
+          const evaSeconds = parseIsoDurationSeconds(a?.eva_time);
+          const launchedRaw = latestFlight?.net || a?.last_flight || null;
+          return {
+            name: a.name,
+            country: a?.nationality?.[0]?.name || "",
+            countryCode: (a?.nationality?.[0]?.alpha_2_code || "INT").toUpperCase(),
+            agency: a?.agency?.abbrev || a?.agency?.name || "",
+            role: a?.type?.name || "Astronaut",
+            station: "",
+            destination,
+            spacecraft: launchMission || returnSpacecraft || "",
+            launchMission,
+            launchVehicle,
+            returnSpacecraft,
+            launchedUtc: launchedRaw ? new Date(launchedRaw).toISOString() : null,
+            expectedReturnUtc: activeLanding?.mission_end ? new Date(activeLanding.mission_end).toISOString() : null,
+            careerDaysFromProvider: careerSeconds !== null ? Math.floor(careerSeconds / 86400) : null,
+            evaTimeIso: a?.eva_time || null,
+            evaTime: evaSeconds ? formatDurationCompact(evaSeconds) : null,
+            flightsCount: Number.isFinite(Number(a?.flights_count)) ? Number(a.flights_count) : null,
+            firstFlightUtc: a?.first_flight ? new Date(a.first_flight).toISOString() : null,
+            providerUrl: a?.url || "https://thespacedevs.com/",
+            wikiUrl: a?.wiki || "",
+            imageUrl: a?.image?.thumbnail_url || a?.image?.image_url || ""
+          };
+        })
       };
     } catch {}
   }
   return { source: "launch-library-2", members: [] };
+}
+
+function cleanWikiValue(raw) {
+  return String(raw || "")
+    .replace(/<ref[^>]*\/>/gi, " ")
+    .replace(/<ref[\s\S]*?<\/ref>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/\{\{nbsp\}\}|&nbsp;/gi, " ")
+    .replace(/\{\{[^}]*\|([^|{}]+)\}\}/g, "$1")
+    .replace(/\{\{[^}]*\}\}/g, " ")
+    .replace(/\[\[[^|\]]*\|([^\]]+)\]\]/g, "$1")
+    .replace(/\[\[([^\]]+)\]\]/g, "$1")
+    .replace(/''+/g, "")
+    .replace(/<br\s*\/?>/gi, " / ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function missionToWikiTitle(missionName) {
+  const s = String(missionName || "").trim();
+  const soyuz = s.match(/soyuz\s*ms[-\s]*(\d+)/i);
+  if (soyuz) return `Soyuz_MS-${soyuz[1]}`;
+  const crew = s.match(/crew[-\s]*(\d+)/i);
+  if (crew) return `SpaceX_Crew-${crew[1]}`;
+  const sz = s.match(/shenzhou[-\s]*(\d+)/i);
+  if (sz) return `Shenzhou_${sz[1]}`;
+  const starliner = s.match(/starliner[-\s]*(\d+)/i);
+  if (starliner) return `Boeing_Starliner-${starliner[1]}`;
+  return "";
+}
+
+function parseLooseReturnDate(text) {
+  const clean = String(text || "").trim();
+  if (!clean) return { utc: null, date: null, precision: "unknown" };
+  // e.g. "5 April 2027 (planned)" or "April 5, 2027"
+  const dmy = clean.match(/\b(\d{1,2})\s+(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\s+(20\d{2})\b/i);
+  if (dmy) {
+    const mo = MONTHS[dmy[2].toLowerCase()];
+    const day = Number(dmy[1]);
+    const yr = Number(dmy[3]);
+    if (mo && day >= 1 && day <= 31) {
+      const iso = `${yr}-${String(mo).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      return { utc: `${iso}T00:00:00.000Z`, date: iso, precision: "day" };
+    }
+  }
+  const mdy = clean.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\s+(\d{1,2}),?\s+(20\d{2})\b/i);
+  if (mdy) {
+    const mo = MONTHS[mdy[1].toLowerCase()];
+    const day = Number(mdy[2]);
+    const yr = Number(mdy[3]);
+    if (mo && day >= 1 && day <= 31) {
+      const iso = `${yr}-${String(mo).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      return { utc: `${iso}T00:00:00.000Z`, date: iso, precision: "day" };
+    }
+  }
+  // e.g. "NET March 2027 (planned)" or "May 2027 (planned)"
+  const my = clean.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\s+(20\d{2})\b/i);
+  if (my) {
+    const mo = MONTHS[my[1].toLowerCase()];
+    const yr = Number(my[2]);
+    if (mo) {
+      return { utc: null, date: `${yr}-${String(mo).padStart(2, "0")}`, precision: "month" };
+    }
+  }
+  return { utc: null, date: null, precision: "unknown" };
+}
+
+export function parseMissionInfobox(wikitext, pageTitle, nowUtc = new Date().toISOString()) {
+  if (!wikitext || typeof wikitext !== "string") return null;
+  const nowDay = String(nowUtc).slice(0, 10);
+  const lines = wikitext.split(/\r?\n/);
+  const landingVals = [];
+  const undockVals = [];
+  let durationVal = "";
+
+  for (const line of lines) {
+    const m = line.match(/^\s*\|\s*([a-zA-Z0-9_]+)\s*=\s*(.+)$/);
+    if (!m) continue;
+    const key = m[1].toLowerCase();
+    const cleaned = cleanWikiValue(m[2]);
+    if (!cleaned) continue;
+    if (key === "landing_date") landingVals.push(cleaned);
+    else if (key === "undocking_date") undockVals.push(cleaned);
+    else if (key === "mission_duration") durationVal = cleaned;
+  }
+
+  const pickBest = (candidates) => {
+    for (const c of [...candidates].reverse()) {
+      const parsed = parseLooseReturnDate(c);
+      if (parsed.precision === "day" && parsed.date < nowDay) continue;
+      if (parsed.precision === "month" && parsed.date < nowDay.slice(0, 7)) continue;
+      if (parsed.precision !== "unknown") return { text: c, ...parsed };
+    }
+    return null;
+  };
+
+  const chosen = pickBest(landingVals) || pickBest(undockVals);
+  let plannedDurationDays = null;
+  const durMatch = durationVal.match(/(\d+)\s*days?\s*\(?planned\)?/i);
+  if (durMatch) plannedDurationDays = Number(durMatch[1]);
+
+  if (!chosen && !plannedDurationDays) return null;
+  return {
+    missionKey: extractMissionKey(pageTitle.replace(/_/g, " ")),
+    expectedReturnUtc: chosen?.utc || null,
+    expectedReturnDate: chosen?.date || null,
+    expectedReturnText: chosen?.text || null,
+    expectedReturnPrecision: chosen?.precision || "unknown",
+    plannedDurationDays,
+    sourceLabel: "Wikipedia / mission schedule",
+    sourceUrl: `https://en.wikipedia.org/wiki/${encodeURIComponent(pageTitle)}`
+  };
+}
+
+export async function fetchMissionReturnSchedules(missionNames = [], nowUtc = new Date().toISOString()) {
+  const titles = Array.from(new Set(missionNames.map(missionToWikiTitle).filter(Boolean))).slice(0, 10);
+  if (!titles.length) return {};
+  try {
+    const url = `https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvsection=0&format=json&redirects=1&titles=${encodeURIComponent(titles.join("|"))}`;
+    const data = await fetchJsonSafe(url, 5500);
+    const pages = Object.values(data?.query?.pages || {});
+    const out = {};
+    for (const page of pages) {
+      const text = page?.revisions?.[0]?.["*"];
+      const title = String(page?.title || "").replace(/\s+/g, "_");
+      if (!text || !title) continue;
+      const parsed = parseMissionInfobox(text, title, nowUtc);
+      if (parsed?.missionKey) out[parsed.missionKey] = parsed;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export async function fetchMissionNews(missionTerms = [], limit = 24) {
+  const expanded = [];
+  for (const raw of missionTerms) {
+    const base = String(raw || "").replace(/\bdragon\b/i, "").trim();
+    if (base.length < 4 || base.length > 40) continue;
+    expanded.push(base);
+    if (/\bshenzhou\s+(\d+)\b/i.test(base)) expanded.push(base.replace(/\s+/g, "-"));
+  }
+  const cleaned = Array.from(new Set(expanded)).slice(0, 12);
+  if (!cleaned.length) return [];
+  try {
+    const safeLimit = Math.min(Math.max(Number(limit) || 20, 4), 30);
+    const url = `https://api.spaceflightnewsapi.net/v4/articles/?title_contains_one=${encodeURIComponent(cleaned.join(","))}&limit=${safeLimit}`;
+    const data = await fetchJsonSafe(url, 6000);
+    const list = Array.isArray(data?.results) ? data.results : [];
+    return list
+      .filter((a) => a?.title && a?.url)
+      .map((a) => ({
+        title: String(a.title).trim(),
+        url: String(a.url).trim(),
+        source: String(a.news_site || "Space news").trim(),
+        publishedAtUtc: a.published_at ? new Date(a.published_at).toISOString() : null,
+        summary: String(a.summary || "").replace(/\s+/g, " ").trim().slice(0, 260)
+      }));
+  } catch {
+    return [];
+  }
 }
 
 export async function fetchWikipediaSummary(wikiUrl) {

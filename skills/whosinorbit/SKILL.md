@@ -26,7 +26,7 @@ curl -s -X POST https://api.whosinorbit.com/mcp \
 ## Direct REST Endpoints (JSON, Edge-Cached)
 
 - Unified snapshot: `GET https://api.whosinorbit.com/v1/snapshot`
-- Consensus humans in space: `GET https://api.whosinorbit.com/v1/humans`
+- Consensus humans in space (with launch UTC, elapsed mission days, career totals, return vehicle, estimated return date & mission news): `GET https://api.whosinorbit.com/v1/humans` (supports `?station=`, `?country=`, `?mission=`)
 - Source discrepancy audit: `GET https://api.whosinorbit.com/v1/diff`
 - Observer ISS look angles: `GET https://api.whosinorbit.com/v1/look-angles?lat=40.42&lon=-3.70`
 - NOAA SWPC weather & R/S/G scales: `GET https://api.whosinorbit.com/v1/weather`

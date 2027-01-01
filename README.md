@@ -34,7 +34,7 @@ Existing space APIs are fragmented, rate-limited, or stale (some still list astr
 
 ## Why `v2.1.0` Stands Out
 
-- **Multi-Source Consensus Crew Tracking** — Reconciles live astronaut feeds, excludes non-human entries, isolates stale backup-only discrepancies into `/v1/diff`, and computes per-crew confidence scores.
+- **Multi-Source Consensus Crew Tracking** — Reconciles live astronaut feeds, excludes non-human entries, isolates stale backup-only discrepancies into `/v1/diff`, computes per-crew confidence scores, separates **current mission elapsed days/time** from **cumulative career days**, detects return-vehicle reassignments (extended stays), pulls planned return dates from official mission schedules, and attaches latest mission news from Spaceflight News API.
 - **Remote HTTP & Local Stdio MCP Server (`/mcp`)** — Plug directly into Claude, Cursor, Codex, or Antigravity with **11 live space tools** and zero installation.
 - **Live NASA DSN, JPL Horizons & J2000 Star Catalog** — Active Deep Space Network antenna links (`/v1/dsn`), live heliocentric ephemeris for 8 planets & 16 deep-space probes (`/v1/ephemeris`), and J2000 bright stars + constellations (`/v1/stars`).
 - **Live Space Safety, Weather & Meteor Fireballs** — NOAA SWPC Kp index, solar wind, official **R/S/G storm scales**, latest GOES X-ray solar flare, active alerts (`/v1/alerts`), NASA/JPL asteroid close approaches (`/v1/neo`), and global bolide detections (`/v1/fireballs`).
@@ -61,7 +61,7 @@ Existing space APIs are fragmented, rate-limited, or stale (some still list astr
 | | `POST /mcp` | Remote Model Context Protocol (JSON-RPC 2.0) server with 11 tools |
 | | `GET /v1/llms.txt` | AI-agent ready live Markdown summary |
 | | `GET /v1/badge.svg` | Embeddable dark-mode live status badge |
-| **Humans** | `GET /v1/humans` | Consensus-verified humans in space (`?station=`, `?country=`) |
+| **Humans** | `GET /v1/humans` | Consensus-verified humans in space (`?station=`, `?country=`, `?mission=`) with launch UTC, mission elapsed counter, career days, EVA time, return spacecraft, estimated return date, and mission news |
 | | `GET /v1/diff` | Consensus audit & stale-source discrepancy feed |
 | | `GET /v1/stations` | Active crewed stations enriched with live crew counts |
 | **Orbital & Sky** | `GET /v1/look-angles?lat=&lon=` | Observer azimuth, compass, elevation, slant range & horizon check |

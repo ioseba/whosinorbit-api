@@ -1,7 +1,7 @@
 // WhosInOrbit Open Space API v2.1.0 — Global Space Compendium & Remote MCP Server
 // Standard Web Fetch API runtime with zero API keys required.
 
-import { reconcileCrew } from "./consensus.js";
+import { buildMissionsSummary, enrichCrewWithMissions, reconcileCrew } from "./consensus.js";
 import { computeLookAngles, computeSolarSystemState } from "./astronomy.js";
 import { handleMcpRequest, MCP_SERVER_INFO, MCP_TOOLS } from "./mcp.js";
 import { fetchDeepSpaceNetwork, fetchSolarSystemEphemeris } from "./deep-space.js";
@@ -11,6 +11,8 @@ import {
   fetchCelesTrakGroup,
   fetchJplCloseApproaches,
   fetchMeteorFireballs,
+  fetchMissionNews,
+  fetchMissionReturnSchedules,
   fetchNoaaAlerts,
   fetchNoaaSpaceWeather,
   fetchRosterCorquaid,
@@ -118,10 +120,25 @@ async function buildConsensusHumans(origin) {
   const providers = settled.filter((r) => r.status === "fulfilled").map((r) => r.value);
   const result = reconcileCrew(providers, nowUtc);
 
-  const enrichments = await Promise.all(
-    result.crew.map((m) => (m.wikiUrl ? fetchWikipediaSummary(m.wikiUrl) : Promise.resolve({ bio: "", bioShort: "", thumb: "" })))
-  );
-  result.crew = result.crew.map((m, idx) => {
+  const missionNames = Array.from(new Set(
+    result.crew.flatMap((m) => [m.returnSpacecraft, m.launchMission, m.spacecraft]).filter(Boolean)
+  ));
+  const newsTerms = Array.from(new Set([
+    ...missionNames,
+    ...result.crew.map((m) => m.expedition).filter(Boolean),
+    ...result.crew.map((m) => (m.station === "Tiangong" ? "Tiangong" : "")).filter(Boolean)
+  ]));
+
+  const [enrichments, scheduleRes, newsRes] = await Promise.all([
+    Promise.all(
+      result.crew.map((m) => (m.wikiUrl ? fetchWikipediaSummary(m.wikiUrl) : Promise.resolve({ bio: "", bioShort: "", thumb: "" })))
+    ),
+    fetchMissionReturnSchedules(missionNames, nowUtc).catch(() => ({})),
+    fetchMissionNews(newsTerms, 24).catch(() => [])
+  ]);
+
+  const enrichedCrew = enrichCrewWithMissions(result.crew, scheduleRes, newsRes, nowUtc);
+  result.crew = enrichedCrew.map((m, idx) => {
     const enr = enrichments[idx];
     const rawImg = enr.thumb || m.imageUrl || "";
     let proxied = "";
@@ -138,6 +155,7 @@ async function buildConsensusHumans(origin) {
       imageSourceUrl: rawImg
     };
   });
+  result.missions = buildMissionsSummary(result.crew);
 
   return result;
 }
@@ -190,7 +208,7 @@ async function buildSnapshot(request, ctx, env) {
   const launchTtl = Number(env.LAUNCHES_TTL_SECONDS || 1200);
 
   const [humansR, telR, wxR, neoR, fbR, launchR] = await Promise.allSettled([
-    cachedJson(request, ctx, "/__cache/v2/humans", crewTtl, () => buildConsensusHumans(origin)).then((r) => r.json()),
+    cachedJson(request, ctx, "/__cache/v3/humans", crewTtl, () => buildConsensusHumans(origin)).then((r) => r.json()),
     cachedJson(request, ctx, "/__cache/v1/tel/25544", telTtl, () => fetchSatelliteTelemetry("25544")).then((r) => r.json()),
     cachedJson(request, ctx, "/__cache/v2/weather", wxTtl, fetchNoaaSpaceWeather).then((r) => r.json()),
     cachedJson(request, ctx, "/__cache/v1/neo", neoTtl, () => fetchJplCloseApproaches(6)).then((r) => r.json()),
@@ -312,13 +330,15 @@ export default {
         }
         const body = await request.json().catch(() => null);
         const reply = await handleMcpRequest(body, {
-          get_humans_in_space: async ({ station, country }) => {
-            const humans = await (await cachedJson(request, ctx, "/__cache/v2/humans", crewTtl, () => buildConsensusHumans(origin))).json();
+          get_humans_in_space: async ({ station, country, mission }) => {
+            const humans = await (await cachedJson(request, ctx, "/__cache/v3/humans", crewTtl, () => buildConsensusHumans(origin))).json();
+            const ms = mission ? String(mission).toLowerCase() : "";
             const crew = (humans.crew || []).filter((m) =>
               (!station || m.station.toLowerCase() === String(station).toLowerCase()) &&
-              (!country || m.countryCode === String(country).toUpperCase())
+              (!country || m.countryCode === String(country).toUpperCase()) &&
+              (!ms || `${m.launchMission || ""} ${m.returnSpacecraft || ""} ${m.spacecraft || ""} ${m.expedition || ""}`.toLowerCase().includes(ms))
             );
-            return { totalHumans: humans.totalHumans, overallConfidence: humans.overallConfidence, filteredCount: crew.length, crew };
+            return { totalHumans: humans.totalHumans, overallConfidence: humans.overallConfidence, filteredCount: crew.length, missions: humans.missions || [], crew };
           },
           get_space_snapshot: async () => buildSnapshot(request, ctx, env),
           get_space_weather_and_alerts: async () => {
@@ -393,19 +413,21 @@ export default {
       if (path === "/v1/photo") return handlePhotoProxy(request, ctx);
 
       if (path === "/v1/humans") {
-        const humans = await (await cachedJson(request, ctx, "/__cache/v2/humans", crewTtl, () => buildConsensusHumans(origin))).json();
+        const humans = await (await cachedJson(request, ctx, "/__cache/v3/humans", crewTtl, () => buildConsensusHumans(origin))).json();
         const stFilter = (url.searchParams.get("station") || "").toLowerCase();
         const ccFilter = (url.searchParams.get("country") || "").toUpperCase();
-        if (!stFilter && !ccFilter) return jsonResponse(humans, 200, crewTtl, "HIT");
+        const msFilter = (url.searchParams.get("mission") || "").toLowerCase();
+        if (!stFilter && !ccFilter && !msFilter) return jsonResponse(humans, 200, crewTtl, "HIT");
         const filtered = (humans.crew || []).filter((m) =>
           (!stFilter || m.station.toLowerCase() === stFilter) &&
-          (!ccFilter || m.countryCode === ccFilter)
+          (!ccFilter || m.countryCode === ccFilter) &&
+          (!msFilter || `${m.launchMission || ""} ${m.returnSpacecraft || ""} ${m.spacecraft || ""} ${m.expedition || ""}`.toLowerCase().includes(msFilter))
         );
-        return jsonResponse({ ...humans, filter: { station: stFilter || null, country: ccFilter || null }, filteredCount: filtered.length, crew: filtered }, 200, 60, "FILTERED");
+        return jsonResponse({ ...humans, filter: { station: stFilter || null, country: ccFilter || null, mission: msFilter || null }, filteredCount: filtered.length, crew: filtered }, 200, 60, "FILTERED");
       }
 
       if (path === "/v1/diff") {
-        const humans = await (await cachedJson(request, ctx, "/__cache/v2/humans", crewTtl, () => buildConsensusHumans(origin))).json();
+        const humans = await (await cachedJson(request, ctx, "/__cache/v3/humans", crewTtl, () => buildConsensusHumans(origin))).json();
         return jsonResponse({
           updatedAtUtc: humans.updatedAtUtc,
           totalConfirmed: humans.totalHumans,
@@ -419,7 +441,7 @@ export default {
       }
 
       if (path === "/v1/stations") {
-        const humans = await (await cachedJson(request, ctx, "/__cache/v2/humans", crewTtl, () => buildConsensusHumans(origin))).json();
+        const humans = await (await cachedJson(request, ctx, "/__cache/v3/humans", crewTtl, () => buildConsensusHumans(origin))).json();
         const enriched = SPACE_STATIONS.map((s) => ({
           ...s,
           crewCount: (humans.crew || []).filter((m) => m.station.toLowerCase() === s.id).length
@@ -545,7 +567,7 @@ export default {
         return jsonResponse(snap, 200, 60, "LIVE");
       }
       if (path === "/v1/badge.svg") {
-        const humans = await (await cachedJson(request, ctx, "/__cache/v2/humans", crewTtl, () => buildConsensusHumans(origin))).json();
+        const humans = await (await cachedJson(request, ctx, "/__cache/v3/humans", crewTtl, () => buildConsensusHumans(origin))).json();
         return new Response(renderBadgeSvg(humans), { headers: { "Content-Type": "image/svg+xml; charset=utf-8", "Cache-Control": `public, max-age=${crewTtl}`, ...CORS_HEADERS } });
       }
       if (path === "/v1/llms.txt" || path === "/llms.txt") {

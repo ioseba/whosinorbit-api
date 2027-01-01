@@ -12,12 +12,13 @@
     "/v1/snapshot": { "get": { "summary": "One-call unified live snapshot (crew, ISS, solar system, weather, NEOs, fireballs, launches)", "responses": { "200": { "description": "Unified snapshot" } } } },
     "/v1/humans": {
       "get": {
-        "summary": "Consensus-reconciled humans currently in space",
+        "summary": "Consensus-reconciled humans currently in space with launch UTC, mission elapsed time, career days, EVA time, return spacecraft, estimated return schedule, and latest mission news",
         "parameters": [
           { "name": "station", "in": "query", "schema": { "type": "string" } },
-          { "name": "country", "in": "query", "schema": { "type": "string" } }
+          { "name": "country", "in": "query", "schema": { "type": "string" } },
+          { "name": "mission", "in": "query", "schema": { "type": "string" } }
         ],
-        "responses": { "200": { "description": "Verified crew roster" } }
+        "responses": { "200": { "description": "Verified crew roster with mission timeline and news" } }
       }
     },
     "/v1/diff": { "get": { "summary": "Consensus audit and stale-source discrepancy feed", "responses": { "200": { "description": "Discrepancy report" } } } },

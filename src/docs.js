@@ -17,7 +17,16 @@ export function renderBadgeSvg(humans) {
 export function renderLlmsTxt(origin, snapshot) {
   const humans = snapshot?.humans;
   const crewLines = (humans?.crew || [])
-    .map((m) => `- ${m.name} (${m.countryCode}, ${m.agency}) — ${m.role} aboard ${m.station} [confidence ${m.confidence}]`)
+    .map((m) => {
+      const since = m.launchedUtc ? `since ${m.launchedUtc.slice(0, 10)}` : "launch TBD";
+      const days = Number.isFinite(m.currentMissionDays) ? `day ${m.currentMissionDays}` : "day n/a";
+      const route = m.returnSpacecraft && m.launchMission && m.returnStatus === "extended"
+        ? `${m.launchMission} -> ${m.returnSpacecraft} (extended)`
+        : (m.returnSpacecraft || m.spacecraft || m.station);
+      const ret = m.expectedReturnText || m.expectedReturnDate || "return TBD";
+      const career = Number.isFinite(m.careerDaysInSpace) ? `, career ${m.careerDaysInSpace}d` : "";
+      return `- ${m.name} (${m.countryCode}, ${m.agency}) — ${m.role} aboard ${m.station} | ${route} | ${since} (${days}${career}) | est. return: ${ret} [confidence ${m.confidence}]`;
+    })
     .join("\n");
   const w = snapshot?.spaceWeather;
   const tel = snapshot?.issTelemetry;
@@ -80,7 +89,7 @@ export function renderDocsHtml(origin) {
   const endpoints = [
     ["GET", "/v1/compendium", "Meta index of every live feed, curated space compendium dataset, counts & MCP endpoint."],
     ["GET", "/v1/snapshot", "One-call unified snapshot: crew + ISS + solar system + NOAA weather/alerts + NEOs + fireballs + launches."],
-    ["GET", "/v1/humans", "Consensus-reconciled humans in space (?station=ISS, ?country=US) with confidence score, bios & thumbnails."],
+    ["GET", "/v1/humans", "Consensus-reconciled humans in space (?station=ISS, ?country=US, ?mission=Crew-13) with launch UTC, mission elapsed counter, career days, EVA time, return spacecraft, estimated return date, and mission news."],
     ["GET", "/v1/diff", "Lightweight consensus audit & stale-source discrepancy feed for monitoring bots."],
     ["GET", "/v1/stations", "Active crewed stations (ISS, Tiangong) enriched with live crew counts."],
     ["GET", "/v1/look-angles?lat=&lon=", "Observer azimuth, compass, elevation, slant range & horizon visibility for any spacecraft."],

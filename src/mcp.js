@@ -18,12 +18,13 @@ export const MCP_TOOLS = [
     name: "get_humans_in_space",
     title: "Get Humans in Space",
     annotations: RO_ANNOTATIONS,
-    description: "Get consensus-reconciled count and roster of humans currently in space, optionally filtered by station or country code.",
+    description: "Get consensus-reconciled count and roster of humans currently in space, including exact launch UTC, days elapsed on the current mission, career days, EVA time, launch/return spacecraft (detecting extended stays), estimated return date, and latest mission news.",
     inputSchema: {
       type: "object",
       properties: {
         station: { type: "string", description: "Optional station filter: ISS or Tiangong" },
-        country: { type: "string", description: "Optional 2-letter ISO country code (e.g. US, CN, RU, JP, DE)" }
+        country: { type: "string", description: "Optional 2-letter ISO country code (e.g. US, CN, RU, JP, DE)" },
+        mission: { type: "string", description: "Optional spacecraft/mission substring filter (e.g. Crew-13, Soyuz MS-29, Shenzhou 24)" }
       }
     }
   },

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.1 — Mission Timeline, Return Estimates, Career Totals & Live Mission News (Unreleased)
+- Enriched `GET /v1/humans` and MCP `get_humans_in_space` with exact `launchedUtc`, `currentMissionDays` & `currentMissionElapsed` (`days`, `hours`, `minutes`, `totalSeconds`), `priorCareerDays`, `careerDaysInSpace`, `flightsCount`, `firstFlightUtc`, `evaTime`, `launchMission`, `launchVehicle`, `returnSpacecraft`, `returnStatus` (`scheduled` / `estimated` / `extended` / `tbd`), `expectedReturnUtc` / `expectedReturnDate` / `expectedReturnText` / `expectedReturnPrecision` / `expectedReturnSource`, `plannedDurationDays`, `missionNews`, and `hasReturnNews`.
+- Fixed career-vs-current-mission day conflation so `daysInSpace` strictly tracks elapsed days on the active flight while `careerDaysInSpace` tracks cumulative lifetime days.
+- Added batched Wikipedia mission infobox return-schedule parser (`fetchMissionReturnSchedules`) that skips past port-relocation undocking dates and attaches official schedule links.
+- Added live mission news matching via Spaceflight News API v4 (`fetchMissionNews`) including hyphenated mission variants (e.g. `Shenzhou-24`).
+- Added grouped `missions` summary array and `?mission=` filter on `/v1/humans` and `get_humans_in_space`, and updated `v1/llms.txt` and `/docs`.
+
 ## 2.1.0 — Deep Space Network, JPL Ephemeris, Star Catalog & Orbital Sapphire Identity
 - Added **`GET /v1/dsn`** for live NASA Deep Space Network dish telemetry (Goldstone, Madrid, Canberra) and active spacecraft radio links.
 - Added **`GET /v1/ephemeris`** for live JPL Horizons heliocentric state vectors covering 8 planets and 16 deep-space/interstellar probes.
